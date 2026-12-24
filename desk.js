@@ -410,6 +410,119 @@
     requestAnimationFrame(run);
   }
 
+  // ---------- sorting ----------
+  // Mail arrives on the band over the list, the line under the list says
+  // what it is, and it goes where that puts it: into Now or Today with the
+  // list opening for it, or off to Later or Noise, whose station lights.
+  // The moves are the key demo's: 280ms in and out.
+  const sdemo = $(".sdemo");
+  const sin = $(".sin", sdemo), because = $(".swhy .because", sdemo), level = $(".swhy .level", sdemo);
+  const laterN = $('.stube [data-st="later"] .n', sdemo);
+  const sPristine = { now: $('.srows[data-level="now"]', sdemo).innerHTML, today: $('.srows[data-level="today"]', sdemo).innerHTML, later: laterN.textContent };
+  const MAIL = [
+    { authors: "Marco Delgado", subject: "Kitchen quote - revised", date: "9:02 AM", count: "2", flagged: true, to: "now", why: "someone you've written to" },
+    { authors: "The Weekend Reader", subject: "Issue 112: the case for boring software", date: "9:02 AM", to: "later", why: "a newsletter" },
+    { authors: "Account Security", subject: "Action required: verify your mailbox", date: "9:03 AM", to: "noise", why: "urgent, from a stranger" },
+    { authors: "Tessa Lund", subject: "[northwind/app] SSO: SAML metadata upload (PR #4821)", date: "9:03 AM", to: "today", why: "a review request" },
+    { authors: "Acme Outfitters", subject: "Your order #A-20418 has shipped", date: "9:04 AM", to: "later", why: "a receipt" },
+    { authors: "Growth Partners", subject: "Quick question about your rankings", date: "9:04 AM", to: "noise", why: "a cold pitch" },
+  ];
+  const NAMES = { now: "Now", today: "Today", later: "Later", noise: "Noise" };
+  function mailRow(m) {
+    const li = document.createElement("li");
+    li.className = "row unread" + (m.flagged ? " flagged" : "");
+    for (const [cls, text] of [["authors", m.authors], ["subject", m.subject], [m.count ? "count" : "", m.count || ""], ["date", m.date]]) {
+      const sp = document.createElement("span");
+      if (cls) sp.className = cls;
+      sp.textContent = text;
+      li.append(sp);
+    }
+    return li;
+  }
+  // place puts an arrived row where it goes. instant is the reduced-motion
+  // frame: the end state with no move.
+  function place(m, row, instant) {
+    level.textContent = NAMES[m.to];
+    if (m.to === "now" || m.to === "today") {
+      const ol = $(`.srows[data-level="${m.to}"]`, sdemo);
+      const r = mailRow(m);
+      ol.prepend(r);
+      if (instant) { row && row.remove(); return; }
+      const h = r.offsetHeight, pt = parseFloat(getComputedStyle(r).paddingTop);
+      tween(280, LEAVE, q => {
+        r.style.height = h * q + "px";
+        r.style.paddingTop = r.style.paddingBottom = pt * q + "px";
+        r.style.opacity = seg(q, [[0, 0], [.4, 0], [1, 1]]);
+        row.style.opacity = seg(q, [[0, 1], [.5, 0], [1, 0]]);
+      }, () => { r.style.height = r.style.paddingTop = r.style.paddingBottom = r.style.opacity = ""; row.remove(); });
+      return;
+    }
+    const st = $(`.stube [data-st="${m.to}"]`, sdemo);
+    if (m.to === "later") laterN.textContent = +laterN.textContent + 1;
+    if (instant) { row && row.remove(); return; }
+    st.classList.add("lit");
+    after(900, () => st.classList.remove("lit"));
+    tween(280, LEAVE, q => {
+      row.style.opacity = 1 - q;
+      row.style.transform = `translateX(${-36 * q}px)`;
+    }, () => row.remove());
+  }
+  function arrive(m) {
+    const row = mailRow(m);
+    sin.replaceChildren(row);
+    because.textContent = ""; level.textContent = "";
+    tween(240, GLIDE, q => {
+      row.style.opacity = q;
+      row.style.transform = `translateY(${-8 * (1 - q)}px)`;
+    }, () => { row.style.transform = ""; });
+    after(520, () => { because.textContent = m.why; });
+    after(1250, () => place(m, row));
+  }
+  function sReset() {
+    $('.srows[data-level="now"]', sdemo).innerHTML = sPristine.now;
+    $('.srows[data-level="today"]', sdemo).innerHTML = sPristine.today;
+    laterN.textContent = sPristine.later;
+    sin.replaceChildren(); because.textContent = ""; level.textContent = "";
+  }
+  if (reduced) {
+    MAIL.forEach(m => place(m, null, true));
+    because.textContent = MAIL[MAIL.length - 1].why;
+  } else {
+    const S_SCRIPT = MAIL.map((m, i) => [700 + i * 2200, () => arrive(m)]);
+    S_SCRIPT.push([14300, () => tween(260, linear, q => { sdemo.style.opacity = 1 - q; }, () => { sReset(); tween(260, linear, q => { sdemo.style.opacity = q; }); })]);
+    const S_LOOP = 15200;
+    let seen = false, start = 0, fired = 0;
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen) { sReset(); sdemo.style.opacity = ""; start = performance.now(); fired = 0; }
+    }, { threshold: 0.5 }).observe(sdemo);
+    const run = now => {
+      if (seen) {
+        const t = now - start;
+        while (fired < S_SCRIPT.length && S_SCRIPT[fired][0] <= t) S_SCRIPT[fired++][1]();
+        if (t >= S_LOOP) { start = now; fired = 0; }
+      }
+      requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }
+
+  // ---------- trackers ----------
+  // The sender's log fills in a line at a time, once, when it comes into
+  // view: the one fetch at arrival, then two opens that told them nothing.
+  if (!reduced) {
+    const lines = $$(".tlog li");
+    lines.forEach(li => { li.style.opacity = "0"; });
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      lines.forEach((li, i) => tween(320, GLIDE, q => {
+        li.style.opacity = q;
+        li.style.transform = `translateY(${6 * (1 - q)}px)`;
+      }, () => { li.style.opacity = li.style.transform = ""; }, 500 + i * 1100));
+    }, { threshold: 0.6 }).observe($(".tdemo"));
+  }
+
   // ---------- the paper card ----------
   // Its texture is the heaviest image below the fold: fetched on approach.
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $(".card").classList.add("paper"); o.disconnect(); } }, { rootMargin: "600px" }).observe($(".card"));

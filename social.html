@@ -4,7 +4,10 @@
      chromium --headless --force-device-scale-factor=2 --window-size=1280,640 \
        --screenshot=social@2x.png social.html
      then magick social@2x.png -resize 1280x640 -quality 88 social.jpg
-     (GitHub caps a social preview at 1MB; the PNG is over). -->
+     (GitHub caps a social preview at 1MB; the PNG is over).
+     A feature page's card is this one with its title under the name:
+     social.html?title=What%20a%20sender%20learns, saved as
+     <page>/social.jpg. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -18,10 +21,23 @@
   }
   .stamp { width: 450px; height: auto; mix-blend-mode: multiply; flex: none; margin-left: -20px; }
   .name { display: block; width: 380px; height: auto; }
+  .titled { gap: 70px; }
+  .titled .stamp { width: 400px; }
+  .titled .name { width: 210px; margin: 0 0 30px -6px; }
+  h1 { margin: 0; max-width: 560px; font: 700 68px/1.08 Georgia, "Iowan Old Style", serif; letter-spacing: -0.02em; text-wrap: balance; }
 </style>
 </head>
 <body>
 <img class="stamp" src="stamp-inked.webp" alt="">
-<img class="name" src="wordmark-ink.svg" alt="pneu">
+<div><img class="name" src="wordmark-ink.svg" alt="pneu"></div>
+<script>
+  const title = new URLSearchParams(location.search).get("title");
+  if (title) {
+    document.body.classList.add("titled");
+    const h = document.createElement("h1");
+    h.textContent = title;
+    document.querySelector("div").append(h);
+  }
+</script>
 </body>
 </html>

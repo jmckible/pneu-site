@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now, Today, Later, Noise · pneu</title>
+<meta name="description" content="pneu sorts your inbox by how soon each message needs you: who decides, who can interrupt you, and what leaves your machine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pneu">
+<meta property="og:title" content="Now, Today, Later, Noise">
+<meta property="og:description" content="pneu sorts your inbox by how soon each message needs you: who decides, who can interrupt you, and what leaves your machine.">
+<meta property="og:url" content="https://pneu.mckible.com/sorting/">
+<meta property="og:image" content="https://pneu.mckible.com/sorting/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The pneu postmark on manila paper, beside the words Now, Today, Later, Noise">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<!-- The theme: the last one seen on the home page, else Tokyo Night (Rose
+     Pine on a light system). Set before the first paint. The pictures follow
+     it: reading.js fills each one from the theme's own files. -->
+<script src="../themes.js"></script>
+<script src="../reading.js"></script>
+</head>
+<body class="reading">
+
+<div class="wall" aria-hidden="true"><img class="wall-img" alt=""></div>
+
+<header class="bar">
+  <div class="bar-l">
+    <span class="logo" aria-hidden="true">&#xe900;</span>
+    <nav class="ws" aria-label="Home page sections">
+      <a href="../#top">1</a><a href="../#why">2</a><a href="../#sorting">3</a><a href="../#phone">4</a><a href="../#trackers">5</a><a href="../#ready">6</a><a href="../#histoire">7</a>
+    </nav>
+  </div>
+  <div class="bar-c"><span class="clock">Tuesday 13:42</span></div>
+  <div class="bar-r">
+    <button class="pw" type="button" aria-describedby="pw-tip"><span class="pw-mark" aria-hidden="true">&#xe000;</span><span class="pw-n">7</span><span class="sr"> unread</span></button>
+    <div class="tip" id="pw-tip" role="tooltip">7 unread · Tessa, Sam, Nadia +4</div>
+    <span class="ico" aria-hidden="true">&#xf00af;</span>
+    <span class="ico" aria-hidden="true">&#xf0928;</span>
+    <span class="ico" aria-hidden="true">&#xf057e;</span>
+    <span class="ico" aria-hidden="true">&#xf0079;</span>
+  </div>
+</header>
+
+<main class="page">
+<article class="win legal feature">
+<span class="sig"><img class="lt" src="../img/stamp-inked-small.webp" width="500" height="300" alt="The pneu postmark"><img class="dk" src="../img/stamp-inked-small-dark.webp" width="500" height="300" alt="" loading="lazy"></span>
+<h1>Now, Today, Later, Noise</h1>
+<p class="lede">pneu can sort your inbox by how soon each message needs you. It's
+off until you turn it on, and it never archives or deletes anything by
+itself.</p>
+
+<figure class="shot">
+<div class="print"><img data-shot="inbox" width="1760" height="1024" alt="pneu's inbox in two sections, Now and Today, with Later and Noise as stations in the column on the left"></div>
+<figcaption>The inbox is Now and Today. Later and Noise are lists of their own, one key away.</figcaption>
+</figure>
+
+<h2>Four levels</h2>
+<p>Every message in the inbox gets one.</p>
+<ul>
+<li><strong>Now</strong> is mail that should interrupt you. It's counted on the
+bar in the accent colour, and it's the only level that buzzes the phone.</li>
+<li><strong>Today</strong> is mail to see soon: the rest of the inbox.</li>
+<li><strong>Later</strong> is mail to read sometime. Newsletters, receipts,
+notices.</li>
+<li><strong>Noise</strong> is the paper trail, and junk.</li>
+</ul>
+<p>A thread sits at the highest level among its messages. Mail you had already
+read when sorting was turned on stays in the inbox.</p>
+
+<h2>Who decides</h2>
+<p>Three things, in this order. The first with an answer wins.</p>
+<ul>
+<li><strong>Your rule for the sender.</strong> You make one by moving a
+message, below.</li>
+<li><strong>What pneu can verify.</strong> Mail from someone you have written
+to is Now. On GitHub, a person's mention, review request, or comment on
+something assigned to you is Now in the repositories of owners you name, and
+Today anywhere else. A bare event,
+a merge or a close, is Noise, and a bot never interrupts. Mail with list
+headers starts at Later.</li>
+<li><strong>A model, if you chose one,</strong> for whatever the rules left
+open. Telling a newsletter from a notice nobody needs is its whole job.</li>
+</ul>
+
+<h2>Who can interrupt you</h2>
+<p>Only a rule puts arriving mail at Now, and only for a sender whose DKIM
+signature checks out. pneu verifies that signature itself when the mail
+arrives. A model can raise mail no higher than Today. You can move a thread to
+Now by hand, and that never buzzes.</p>
+<p>So a stranger's mail can't buzz your phone, however urgent it reads, and a
+phish doesn't get there by sounding like your bank. A real first message from
+someone new waits in Today.</p>
+<p>Two openings are left. A signature vouches for a domain, not a person: if a
+domain lets one of its users send as another, pneu can't tell them apart. And
+in a GitHub repository whose owner you named, anyone who can mention you
+reaches Now.</p>
+
+<h2>What leaves your machine</h2>
+<p>With rules alone, no mail. Checking a signature is a DNS lookup of the
+sender's domain, and nothing more.</p>
+<p>With Claude, a message the rules couldn't place goes to Anthropic, through
+the <code>claude</code> command line tool, under the login that tool already
+has. What goes is its From, To, Cc, Subject, Date and List-Id, whether it has
+bulk headers, and the first 2,000 characters of its text. With it go the dates
+and subjects of up to five other messages from the same sender in the two
+weeks before, and what the tool adds itself: a line about its environment and
+your login's email address. Never an attachment.</p>
+<p>Each message goes once for as long as pneu keeps the answer, and again only
+if your notes change or a pneu update changes the prompt. At most 500 messages
+a day for each account. pneu never reads the tool's token. It runs the tool
+with no tools and no MCP servers, and checks on every run that it started that
+way.</p>
+<p>With a program of your own, the same message goes to it as JSON, and it
+answers with a level. That is how a local model plugs in. Nothing leaves the
+machine unless your program sends it.</p>
+<p>With either, a short file of notes tells the model your standing
+preferences in your own words: “Mail from schools is today.” The notes go
+along with each message. They can't make anything Now.</p>
+
+<h2>Correcting it</h2>
+<p>Press <kbd>m</kbd> on a thread and pick a level. For a sender pneu could
+verify, that makes a rule: their mail goes there from now on. Press
+<kbd>s</kbd> first for “Just this thread”, which moves the one thread and
+marks it yours, so nothing sorts it again. Mail pneu couldn't verify, and
+GitHub's, starts at the thread. The dialog shows the exact address or list a
+rule will match, and whether that sender is verified, before anything is
+saved. Both undo with <kbd>z</kbd>. On the phone it's a press and hold.</p>
+
+<figure class="shot">
+<div class="print"><img data-shot="chooser" width="1760" height="1024" alt="pneu's attention dialog over the Later list: the sender a rule would match, a note that the message isn't signed, and the four levels"></div>
+<figcaption>The dialog on an unsigned newsletter. A rule for it can go as low as you like, and no higher than Today.</figcaption>
+</figure>
+
+<h2>Emptying Later and Noise</h2>
+<p>Each row in Later and Noise says why it's there: what kind of mail it is,
+and who decided. When you've seen enough, <kbd>A</kbd> files every thread on
+the page in front of you. In Noise everything goes to Trash. In Later each thread goes the way that kind of
+mail usually goes, some to Archive and some to Trash. One undo takes it
+back.</p>
+
+<figure class="shot">
+<div class="print"><img data-shot="later" width="1760" height="576" alt="pneu's Later list: seven threads, each ending in a line such as “bulk · model” or “transactional · model”"></div>
+<figcaption>Later, with its reasons.</figcaption>
+</figure>
+
+<h2>What it doesn't do</h2>
+<p>Sorting places mail in a list and decides whether the phone buzzes. It
+never archives, trashes, unsubscribes, marks read or writes a label. The
+levels live in pneu's own files, not in Gmail, so Gmail's inbox still holds
+every message, and if you remove pneu, Gmail is exactly as it was.</p>
+
+<h2>Turning it on</h2>
+<p>Sorting is set per account. Ask your agent to follow “Sorting mail” in
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md#sorting-mail">INSTALL.md</a>.
+It will ask which of the three you want: rules alone, Claude, or a program of
+your own.</p>
+
+<nav class="links"><a href="../">pneu</a> · <a href="../sorting/" aria-current="page">Sorting</a> · <a href="../phone/">The phone</a> · <a href="../trackers/">Trackers</a> · <a href="https://github.com/jmckible/pneu">GitHub</a></nav>
+</article>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pneu on your iPhone · pneu</title>
+<meta name="description" content="Your own machine serves your mail to your iPhone over Tailscale: a Home Screen app, with no App Store and your mail on no server but your own.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pneu">
+<meta property="og:title" content="pneu on your iPhone">
+<meta property="og:description" content="Your own machine serves your mail to your iPhone over Tailscale: a Home Screen app, with no App Store and your mail on no server but your own.">
+<meta property="og:url" content="https://pneu.mckible.com/phone/">
+<meta property="og:image" content="https://pneu.mckible.com/phone/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The pneu postmark on manila paper, beside the words pneu on your iPhone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<!-- The theme: the last one seen on the home page, else Tokyo Night (Rose
+     Pine on a light system). Set before the first paint. The pictures follow
+     it: reading.js fills each one from the theme's own files. -->
+<script src="../themes.js"></script>
+<script src="../reading.js"></script>
+</head>
+<body class="reading">
+
+<div class="wall" aria-hidden="true"><img class="wall-img" alt=""></div>
+
+<header class="bar">
+  <div class="bar-l">
+    <span class="logo" aria-hidden="true">&#xe900;</span>
+    <nav class="ws" aria-label="Home page sections">
+      <a href="../#top">1</a><a href="../#why">2</a><a href="../#sorting">3</a><a href="../#phone">4</a><a href="../#trackers">5</a><a href="../#ready">6</a><a href="../#histoire">7</a>
+    </nav>
+  </div>
+  <div class="bar-c"><span class="clock">Tuesday 13:42</span></div>
+  <div class="bar-r">
+    <button class="pw" type="button" aria-describedby="pw-tip"><span class="pw-mark" aria-hidden="true">&#xe000;</span><span class="pw-n">7</span><span class="sr"> unread</span></button>
+    <div class="tip" id="pw-tip" role="tooltip">7 unread · Tessa, Sam, Nadia +4</div>
+    <span class="ico" aria-hidden="true">&#xf00af;</span>
+    <span class="ico" aria-hidden="true">&#xf0928;</span>
+    <span class="ico" aria-hidden="true">&#xf057e;</span>
+    <span class="ico" aria-hidden="true">&#xf0079;</span>
+  </div>
+</header>
+
+<main class="page">
+<article class="win legal feature">
+<span class="sig"><img class="lt" src="../img/stamp-inked-small.webp" width="500" height="300" alt="The pneu postmark"><img class="dk" src="../img/stamp-inked-small-dark.webp" width="500" height="300" alt="" loading="lazy"></span>
+<h1>pneu on your iPhone</h1>
+<p class="lede">The machine that holds your mail serves it to your phone, over
+your own tailnet. Nothing comes from a store, and no service of mine sits
+between the two.</p>
+
+<figure class="shot duo">
+<div class="phone"><img data-phone="inbox" width="780" height="1688" alt="pneu on an iPhone: the inbox, two messages under Now and the rest under Today"></div>
+<div class="phone"><img data-phone="thread" width="780" height="1688" alt="pneu on an iPhone: a thread, with archive, trash and reply under the thumb"></div>
+</figure>
+
+<h2>How it gets there</h2>
+<p>pneu listens on your machine's Tailscale address, with HTTPS, for one kind
+of visitor: a phone you have paired. You pair by scanning a QR code at the
+server's terminal and typing back the six digits the phone shows. Then you add
+the page to the Home Screen, and from there it opens full screen, like any
+app.</p>
+<p>Only that Home Screen app holds the session. A browser tab can't use it,
+and a connection from any device that isn't a paired phone is closed before
+TLS begins.</p>
+
+<h2>It looks like the phone, not the desk</h2>
+<p>On the desk pneu is monospace and driven from the keyboard. None of that
+suits a thumb, so the phone's pages take their cues from iOS: the system font,
+large titles, sheets that drag down to close, light or dark with the
+phone.</p>
+<p>Swipe a row left to archive it, or to trash it when it's the kind of mail
+you usually trash. Press and hold for everything else. Pull down to sync.
+Under an open thread sit the four things a thumb wants: more, archive, trash,
+reply. Every action has its Undo.</p>
+
+<figure class="shot duo">
+<div class="phone"><img data-phone="sheet" width="780" height="1688" alt="pneu on an iPhone: a sheet over the inbox for one thread, offering Archive, Trash, Unstar, Mark read, Spam and Attention"></div>
+<div class="phone"><img data-phone="compose" width="780" height="1688" alt="pneu on an iPhone: a new message, with Cancel, a paperclip and a send arrow across the top"></div>
+</figure>
+
+<h2>It opens before the network answers</h2>
+<p>The app keeps the first page of your inbox on the phone, so it draws at
+once and catches up after. In airplane mode you can still read the list.
+Opening a thread needs your machine.</p>
+<p>The copy holds each thread's senders, its subject and up to 240 characters
+of its newest message. Never an attachment or a picture. A copy that hasn't
+checked in with your machine for a week is erased the next time the app opens,
+and “Erase this phone's copy” removes it at once.</p>
+
+<h2>Writing</h2>
+<p>New message, Reply and Reply All, with address suggestions, and
+attachments from the photo library, the camera or Files.</p>
+<p>A phone loses its connection in the middle of things. A message that might
+have gone out is never sent a second time: pneu settles what happened with
+the server before it lets you try again.</p>
+
+<h2>Notifications</h2>
+<p>These are standard Web Push. Each one is encrypted on your machine for your
+phone, and Apple relays it without being able to read it. Apple learns your
+server's address, which phone it was for, and when. Never the sender or the
+subject.</p>
+<p>The phone buzzes for two things. New mail at Now, which with
+<a href="../sorting/">sorting</a> on means a verified sender you've written to
+or chose yourself, or a GitHub mention in a repository whose owner you named.
+And an account whose mail has stopped, because an expired
+sign-in is otherwise silent. Mail you already read at the desk doesn't buzz,
+and no message buzzes twice.</p>
+
+<h2>Sender photos</h2>
+<p>Optional. With Google's People API turned on and one more consent for each
+account, pneu reads your Google Contacts, never changing them, and shows a sender's photo beside their mail. Only for a
+sender whose signature checks out: a forged From line keeps its initials.</p>
+
+<h2>What it asks of you</h2>
+<ul>
+<li><strong>An iPhone.</strong> It's built and tested on one, and pneu sends
+notifications to Apple's push service and no other.</li>
+<li><strong>Tailscale</strong> on the server and the phone, with MagicDNS and
+HTTPS certificates turned on.</li>
+<li><strong>A public name.</strong> The certificate is a real one for your
+machine's <code>ts.net</code> name, and every such certificate is published in
+Certificate Transparency logs. Your machine's name and your tailnet's name
+become public, for good. The machine itself stays reachable only from your
+tailnet.</li>
+<li><strong>Your machine, running.</strong> This is a web app, not a native
+one. With the server off or out of reach, you have the kept list and nothing
+more.</li>
+</ul>
+<p>Unsubscribing, and inline images in a message you write, stay on the
+desk.</p>
+
+<h2>Setting it up</h2>
+<p>Ask your agent to follow “A phone” in
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md#a-phone">INSTALL.md</a>.
+It needs you at the server's terminal for the pairing.</p>
+
+<nav class="links"><a href="../">pneu</a> · <a href="../sorting/">Sorting</a> · <a href="../phone/" aria-current="page">The phone</a> · <a href="../trackers/">Trackers</a> · <a href="https://github.com/jmckible/pneu">GitHub</a></nav>
+</article>
+</main>
+
+</body>
+</html>

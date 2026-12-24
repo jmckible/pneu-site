@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a sender learns · pneu</title>
+<meta name="description" content="pneu's server fetches a message's images once, when the mail arrives, so opening it tells the sender nothing. What that covers, and what it doesn't.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pneu">
+<meta property="og:title" content="What a sender learns">
+<meta property="og:description" content="pneu's server fetches a message's images once, when the mail arrives, so opening it tells the sender nothing. What that covers, and what it doesn't.">
+<meta property="og:url" content="https://pneu.mckible.com/trackers/">
+<meta property="og:image" content="https://pneu.mckible.com/trackers/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The pneu postmark on manila paper, beside the words What a sender learns">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<!-- The theme: the last one seen on the home page, else Tokyo Night (Rose
+     Pine on a light system). Set before the first paint. The pictures follow
+     it: reading.js fills each one from the theme's own files. -->
+<script src="../themes.js"></script>
+<script src="../reading.js"></script>
+</head>
+<body class="reading">
+
+<div class="wall" aria-hidden="true"><img class="wall-img" alt=""></div>
+
+<header class="bar">
+  <div class="bar-l">
+    <span class="logo" aria-hidden="true">&#xe900;</span>
+    <nav class="ws" aria-label="Home page sections">
+      <a href="../#top">1</a><a href="../#why">2</a><a href="../#sorting">3</a><a href="../#phone">4</a><a href="../#trackers">5</a><a href="../#ready">6</a><a href="../#histoire">7</a>
+    </nav>
+  </div>
+  <div class="bar-c"><span class="clock">Tuesday 13:42</span></div>
+  <div class="bar-r">
+    <button class="pw" type="button" aria-describedby="pw-tip"><span class="pw-mark" aria-hidden="true">&#xe000;</span><span class="pw-n">7</span><span class="sr"> unread</span></button>
+    <div class="tip" id="pw-tip" role="tooltip">7 unread · Tessa, Sam, Nadia +4</div>
+    <span class="ico" aria-hidden="true">&#xf00af;</span>
+    <span class="ico" aria-hidden="true">&#xf0928;</span>
+    <span class="ico" aria-hidden="true">&#xf057e;</span>
+    <span class="ico" aria-hidden="true">&#xf0079;</span>
+  </div>
+</header>
+
+<main class="page">
+<article class="win legal feature">
+<span class="sig"><img class="lt" src="../img/stamp-inked-small.webp" width="500" height="300" alt="The pneu postmark"><img class="dk" src="../img/stamp-inked-small-dark.webp" width="500" height="300" alt="" loading="lazy"></span>
+<h1>What a sender learns</h1>
+<p class="lede">A message full of remote images is a message that reports
+back. This is what pneu lets it say.</p>
+
+<h2>What tracking is</h2>
+<p>A marketing email usually carries an image one pixel wide, at an address
+made for you alone. When your mail client loads it, the sender's server
+records the time, your IP address, and what you were reading on. Links do the
+same work: each is rewritten to pass through the sender's server, tagged with
+who you are.</p>
+
+<h2>The server fetches, once</h2>
+<p>pneu never lets your browser load an image from a sender. When mail
+arrives, pneu's server fetches the message's images itself, one time, and
+keeps them. Whatever you read on, the desk or the phone, the pictures come
+from your own machine. Opening that message makes no request to anyone.</p>
+<p>So the sender sees one visit, from your server, when it picks the mail up. They see it
+whether you read the mail that night, next month or never, which makes it
+worthless as a read receipt.</p>
+
+<div class="tdemo">
+  <div class="tmsg">
+    <p class="thead"><b>The Weekend Reader</b><span class="addr">&lt;issue@weekendreader.example&gt;</span><span class="time">6:00 AM</span></p>
+    <p class="tchip"><span>blocked · Substack pixel</span></p>
+    <div class="tbody">
+      <p class="tissue">Issue 112 · September 19, 2026</p>
+      <p class="ttitle">The case for boring software</p>
+      <p class="tlink"><span class="was">weekendreader.example/112?utm_source=email&amp;utm_campaign=issue-112</span><span class="is">weekendreader.example/112</span></p>
+    </div>
+  </div>
+  <div class="tlog">
+    <p class="tcap">what the sender saw</p>
+    <ol>
+      <li><span class="when">6:00 AM</span><span class="what">one image, fetched by your server</span></li>
+      <li><span class="when">9:14 AM</span><span class="what">you open it<em>nothing</em></span></li>
+      <li><span class="when">9:40 PM</span><span class="what">you read it again, on the phone<em>nothing</em></span></li>
+    </ol>
+  </div>
+</div>
+
+<h2>Known trackers are never fetched</h2>
+<p>pneu carries a list of the hosts that tracking services serve their pixels
+from, drawn from public lists and from what turned up in real mail. An image
+from one of them is dropped and never requested, by the server or by you.</p>
+<p>An image too small to see, or hidden, is dropped from the page as well. If
+its host isn't on the list, the server may have fetched it once on arrival,
+like any other picture. That tells the sender the mail arrived, not that you
+read it.</p>
+<p>On the desk the message then says who tried, on a small chip under its
+header: “blocked · Substack pixel”. It says what pneu did, not what the
+sender is. The names come from pneu's own list, never from the message.</p>
+
+<h2>Links</h2>
+<p>The <code>utm_</code> parameters are stripped from every link in an HTML
+message. Where a link is a wrapper with its real destination written inside
+it, pneu points the link at that destination, for the three wrappers where
+that is certain. What the link shows is exactly what opens.</p>
+
+<h2>What they still learn</h2>
+<ul>
+<li><strong>That the mail arrived, and your server's address.</strong> Once.
+If your server is the desktop at home, that is your home's address. It isn't
+where you are when you read.</li>
+<li><strong>A click.</strong> Most marketing links are opaque: nothing in
+them says where they lead until the sender's server answers. pneu can't
+unwrap those, and following one tells them you did.</li>
+<li><strong>When you open old mail.</strong> A message that arrived before
+pneu was fetching for you, or whose pictures have since left the cache, is
+fetched when you open it. Still by the server, so they learn the time and
+nothing about your device.</li>
+<li><strong>When you press Load images.</strong> Mail in Spam or Trash isn't
+fetched for when it arrives, and neither is a picture past a message's first
+60. The button has the server fetch them at that moment, so they learn that
+time.</li>
+<li><strong>Nothing changes in plain text.</strong> A plain-text message is
+shown as written, and its links are left alone.</li>
+</ul>
+
+<h2>Why the fetcher is narrow</h2>
+<p>A server that fetches whatever a stranger's mail names is a hazard of its
+own, so this one does very little. HTTPS only. Public addresses only, checked
+when the name is looked up and again on the socket before it connects, so mail
+can't use the fetcher to reach into your network. No cookies and no referrer. Three redirects at most.
+A budget on what it will fetch in an hour. It keeps only what is a PNG, JPEG,
+GIF or WebP. And nothing about what it fetched, not an address and not a
+host, is ever written to a log.</p>
+
+<h2>Nothing to turn on</h2>
+<p>It runs for every account from the first start. There is nothing to turn
+on, and no switch to turn it off.</p>
+
+<nav class="links"><a href="../">pneu</a> · <a href="../sorting/">Sorting</a> · <a href="../phone/">The phone</a> · <a href="../trackers/" aria-current="page">Trackers</a> · <a href="https://github.com/jmckible/pneu">GitHub</a></nav>
+</article>
+</main>
+
+</body>
+</html>

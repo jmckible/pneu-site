@@ -258,6 +258,137 @@ h1 {
   opacity: 0;
 }
 
+/* ---------- more windows: what a pitch says after its picture ---------- */
+.news { font-size: 13.5px; margin: 14px 0 0; max-width: 34ch; color: var(--muted); }
+.pitches .then { margin-top: 20px; }
+.more, .pitches .more { margin: 14px 0 0; font-size: 14px; }
+.more a::after { content: " →"; }
+
+/* ---------- sorting: pneu's inbox, drawn ----------
+   The tube's first three stations, the list in its two sections, and under
+   it a line that says why the mail that just came went where it did. The
+   tones are the key demo's, which are pneu's. */
+.sdemo {
+  --muted: color-mix(in oklab, var(--fg) 75%, var(--bg));
+  --border: color-mix(in oklab, var(--fg) 12%, var(--bg));
+  --unread: light-dark(color-mix(in oklab, var(--fg) 60%, black), color-mix(in oklab, var(--fg) 60%, white));
+  --bar: light-dark(oklch(from var(--bg) calc(l - 0.07) c h), oklch(from var(--bg) calc(l - 0.10) c h));
+  --rh: 28px;
+  margin-top: 20px;
+  font: 13px/19px "JB", ui-monospace, monospace;
+}
+.sdemo p { max-width: none; }
+.swin { display: grid; grid-template-columns: 13ch minmax(0, 1fr); border: 1px solid var(--border); background: var(--bg); overflow: hidden; }
+.stube { list-style: none; margin: 0; padding: 10px 0 0 1.6ch; background: var(--bar); border-right: 1px solid var(--border); color: var(--muted); grid-row: 1 / 3; }
+.stube li { height: var(--rh); white-space: nowrap; }
+.stube li.on { color: var(--unread); }
+.stube sup { font-size: 9px; margin-right: 2px; color: var(--muted); }
+.stube .n { margin-left: 1ch; font-size: 11px; }
+.stube li.lit, .stube li.lit .n { color: var(--accent); }
+.slist { min-width: 0; height: calc(9 * var(--rh)); overflow: hidden; }
+.sin { height: var(--rh); background: var(--bar); border-bottom: 1px solid var(--border); overflow: hidden; }
+.sin .row { border-bottom: 0; }
+.shead { margin: 0; height: var(--rh); padding: 7px 1ch 0; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+.shead.now { color: var(--accent); }
+.srows { list-style: none; margin: 0; padding: 0; }
+.srows[data-level="now"] .row .authors, .srows[data-level="now"] .row.unread .authors { color: var(--accent); font-weight: normal; }
+.swhy {
+  grid-column: 2; margin: 0; height: 28px; padding: 0 1ch; display: flex; align-items: center; gap: 1.2ch;
+  font-size: 12px; color: var(--muted); background: var(--bar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden;
+}
+.swhy .level { color: var(--accent); font-weight: 700; }
+.swhy .level:not(:empty)::before { content: "→ "; color: var(--muted); font-weight: 400; }
+
+/* ---------- the phone, on the desk ---------- */
+.pocket {
+  position: relative; isolation: isolate; width: min(100% - 2 * var(--out), 64rem);
+  margin: clamp(70px, 13vh, 140px) auto 0; display: grid; gap: clamp(30px, 5vw, 70px); align-items: center;
+}
+.pocket::before {
+  content: ""; position: absolute; inset: -8% -10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--bg) 90%, transparent), color-mix(in oklab, var(--bg) 60%, transparent) 68%, transparent);
+}
+.pwords h2 { font-size: clamp(28px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -0.04em; font-weight: 800; color: var(--strong); margin: 0 0 18px; }
+.pwords p { margin: 0 0 12px; max-width: 46ch; }
+.phones { position: relative; display: flex; justify-content: center; padding: 50px 0 10px; }
+.phone {
+  position: relative; margin: 0; width: min(64vw, 250px); flex: none;
+  padding: 9px; border-radius: 42px; background: #0c0c0e;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 0 0 1px rgba(0,0,0,.5), 0 2px 3px rgba(0,0,0,.35), 0 34px 60px -20px rgba(0,0,0,.65);
+  transform: rotate(2.2deg);
+}
+.phone img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 33px; object-fit: cover; }
+/* The island and the clock, where the page leaves the status bar's band. */
+.phone::before { content: ""; position: absolute; left: 50%; top: calc(9px + 1.3%); width: 31%; height: 4.2%; transform: translateX(-50%); border-radius: 99px; background: #000; z-index: 1; }
+.phone::after { content: "9:41"; position: absolute; left: 15.5%; top: calc(9px + 2%); font: 600 11.5px/1 system-ui, -apple-system, "Helvetica Neue", sans-serif; letter-spacing: -.01em; color: #fff; z-index: 1; }
+.phone.back { position: absolute; transform: translate(-62%, 5%) rotate(-7deg) scale(.93); filter: brightness(.9); }
+.phone .dk, .phone .lt { display: none; }
+.phone .dk { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode]) .phone .dk { display: none; }
+  :root:not([data-mode]) .phone .lt { display: block; }
+  :root:not([data-mode]) .phone::after { color: #000; }
+}
+:root[data-mode="light"] .phone .dk { display: none; }
+:root[data-mode="light"] .phone .lt { display: block; }
+:root[data-mode="light"] .phone::after { color: #000; }
+/* A notification, as iOS draws one, laid over the top of the phone. */
+.buzz {
+  position: absolute; top: 0; left: 50%; width: min(78vw, 300px); transform: translateX(-34%) rotate(-1.5deg);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px 10px 10px;
+  border-radius: 20px; background: rgba(246, 246, 248, .94); color: #111;
+  font: 13px/1.3 system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 14px 30px -10px rgba(0,0,0,.55); z-index: 2;
+}
+.buzz img { display: block; border-radius: 9px; }
+.buzz p { margin: 0; min-width: 0; }
+.buzz b, .buzz span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buzz time { align-self: start; font-size: 11.5px; color: #6b6b70; }
+@media (min-width: 981px) {
+  .pocket { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); }
+  .phones { justify-content: flex-end; padding-right: 6%; }
+  .phone { width: 262px; }
+}
+@media (max-width: 980px) {
+  .phone.back { display: none; }
+  .buzz { transform: translateX(-50%) rotate(-1.5deg); }
+}
+
+/* ---------- trackers: a newsletter, and what its sender saw ---------- */
+.tdemo {
+  --muted: color-mix(in oklab, var(--fg) 75%, var(--bg));
+  --border: color-mix(in oklab, var(--fg) 12%, var(--bg));
+  --unread: light-dark(color-mix(in oklab, var(--fg) 60%, black), color-mix(in oklab, var(--fg) 60%, white));
+  --bar: light-dark(oklch(from var(--bg) calc(l - 0.07) c h), oklch(from var(--bg) calc(l - 0.10) c h));
+  margin-top: 20px; display: grid; gap: 14px; font: 13px/19px "JB", ui-monospace, monospace;
+}
+.tdemo p { margin: 0; max-width: none; }
+.tmsg { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: color-mix(in oklab, var(--fg) 4%, var(--bg)); padding: 10px 12px 12px; min-width: 0; }
+.thead { display: flex; gap: 1.2ch; align-items: baseline; white-space: nowrap; }
+.thead b { color: var(--unread); }
+.thead .addr { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.thead .time { margin-left: auto; color: var(--muted); }
+.tchip { margin-top: 6px !important; }
+.tchip span { display: inline-block; padding: 0 1ch; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; }
+/* The mail's own sheet: off-white, in the mail's type, whatever the theme. */
+.tbody { margin-top: 10px; padding: 14px 16px 16px; background: #fbf8f2; color: #1d1b19; font-family: Georgia, "Iowan Old Style", serif; }
+.tissue { font: 600 10.5px/1.4 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a5532f; }
+.ttitle { font-size: 21px; line-height: 1.2; font-weight: 700; margin: 4px 0 10px !important; }
+.tlink { font: 12px/1.5 "JB", ui-monospace, monospace; color: #4a4744; overflow-wrap: anywhere; }
+.tlink .was { text-decoration: line-through; text-decoration-color: #b23a2e; color: #8c8782; display: block; }
+.tlink .is { display: block; color: #1d1b19; }
+.tlog { border: 1px solid var(--border); background: var(--bar); padding: 9px 12px 10px; min-width: 0; }
+.tcap { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px !important; }
+.tlog ol { list-style: none; margin: 0; padding: 0; }
+.tlog li { display: grid; grid-template-columns: 8ch minmax(0, 1fr); gap: 2ch; padding: 3px 0; }
+.tlog .when { color: var(--muted); }
+.tlog .what { color: var(--fg); }
+.tlog em { font-style: normal; color: var(--accent); font-weight: 700; margin-left: 1.4ch; }
+.tlog em::before { content: "→ "; color: var(--muted); font-weight: 400; }
+@media (min-width: 760px) {
+  .tdemo { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+}
+
 /* ---------- the close ---------- */
 .ready { position: relative; isolation: isolate; width: min(100% - 2 * var(--out), 52rem); margin: 0 auto; padding: clamp(80px, 14vh, 150px) 0 clamp(60px, 10vh, 110px); }
 .ready::before {
@@ -329,6 +460,13 @@ h1 {
   .row { grid-template-columns: 10ch minmax(0, 1fr) 0 7.5ch; gap: 1.4ch; }
   .row .count { display: none; }
   .kbar { font-size: 11px; }
+  .sdemo, .tdemo { font-size: 11.5px; --rh: 26px; line-height: 17px; }
+  .swin { grid-template-columns: minmax(0, 1fr); }
+  .stube { grid-row: auto; display: flex; gap: 2.4ch; padding: 0 1ch; border-right: 0; border-bottom: 1px solid var(--border); }
+  .stube li { display: flex; align-items: center; }
+  .swhy { grid-column: 1; font-size: 11px; }
+  .thead .addr { display: none; }
+  .ttitle { font-size: 18px; }
   .press { bottom: auto; top: 4px; right: 6px; z-index: 2; }
   .card { transform: rotate(-1deg); }
 }
@@ -361,4 +499,30 @@ h1 {
 .links a[aria-current="page"] { color: var(--fg); text-decoration: none; }
 @media (max-width: 560px) {
   .sig { width: 88px; margin: -8px -8px 6px 10px; }
+}
+
+/* ---------- the pages about a feature ----------
+   A reading page with pictures: desk shots as prints, as on the home page,
+   and phones side by side. */
+.feature strong { color: var(--strong); }
+.feature kbd { font-size: .95em; }
+.page:has(.feature) { width: min(100% - 2 * var(--out), 60rem); }
+.shot { margin: 26px calc(-1 * clamp(8px, 2.6vw, 30px)) 28px; clear: both; }
+.shot .print { padding: 7px; transform: none; }
+.shot figcaption { padding: 0 clamp(8px, 2.6vw, 30px); }
+.shot .print img { display: block; width: 100%; height: auto; background: var(--bg); }
+.shot figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); max-width: 64ch; }
+.shot.duo { display: flex; justify-content: center; align-items: flex-start; gap: clamp(14px, 4vw, 34px); padding: 6px 0; }
+.shot.duo .phone { width: min(42%, 230px); transform: none; padding: 7px; border-radius: 34px; }
+.shot.duo .phone img { border-radius: 27px; background: #000; }
+.shot.duo .phone::before { top: calc(7px + 1.3%); }
+.shot.duo .phone::after { top: calc(7px + 2%); font-size: 10px; }
+.shot.duo .phone:nth-child(2) { margin-top: 26px; }
+.feature .tdemo { margin: 22px 0 26px; }
+.feature .tdemo p { margin: 0; }
+.feature .tdemo .ttitle { margin: 4px 0 10px; }
+@media (max-width: 560px) {
+  /* A desk shot at phone width is too small to read: it keeps its size and scrolls. */
+  .shot .print { overflow-x: auto; }
+  .shot .print img { width: 640px; max-width: none; }
 }
