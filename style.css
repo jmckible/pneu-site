@@ -518,11 +518,17 @@ h1 {
 .shot.duo .phone::before { top: calc(7px + 1.3%); }
 .shot.duo .phone::after { top: calc(7px + 2%); font-size: 10px; }
 .shot.duo .phone:nth-child(2) { margin-top: 26px; }
-.feature .tdemo { margin: 22px 0 26px; }
-.feature .tdemo p { margin: 0; }
-.feature .tdemo .ttitle { margin: 4px 0 10px; }
+.shot.trio .row { display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2.4vw, 26px); padding: 6px 0 26px; }
+.shot.trio .phone { width: min(31%, 215px); transform: none; padding: 6px; border-radius: 30px; }
+.shot.trio .phone img { border-radius: 24px; background: #000; }
+.shot.trio .phone::before { top: calc(6px + 1.3%); }
+.shot.trio .phone::after { top: calc(6px + 2%); font-size: 9px; }
+.shot.trio figcaption { margin-top: 0; }
 @media (max-width: 560px) {
   /* A desk shot at phone width is too small to read: it keeps its size and scrolls. */
   .shot .print { overflow-x: auto; }
   .shot .print img { width: 640px; max-width: none; }
+  /* Three phones side by side would be too small to read: they become a strip to swipe along. */
+  .shot.trio .row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding: 6px clamp(8px, 2.6vw, 30px) 26px; }
+  .shot.trio .phone { flex: none; width: 66%; scroll-snap-align: center; }
 }
