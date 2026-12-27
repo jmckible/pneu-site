@@ -259,7 +259,6 @@ h1 {
 }
 
 /* ---------- more windows: what a pitch says after its picture ---------- */
-.news { font-size: 13.5px; margin: 14px 0 0; max-width: 34ch; color: var(--muted); }
 .pitches .then { margin-top: 20px; }
 .more, .pitches .more { margin: 14px 0 0; font-size: 14px; }
 .more a::after { content: " →"; }
