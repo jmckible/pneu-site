@@ -85,6 +85,13 @@ your own tailnet.</p>
 <p>Every action is a single key, and a bar along the bottom shows the keys
 until you know them. The mouse works everywhere, and nothing needs it.</p>
 
+<h3 id="philosophy-links">Links without the mouse</h3>
+<p>Most mail is there to get you to one link: confirm the address, track the
+parcel, view the pull request. That link is where a keyboard mail client
+usually hands you back to the mouse. In pneu <kbd>o</kbd> opens the link a
+message is for, and <kbd>L</kbd> puts a letter on every other.
+<a href="#desk-links">Each shows where it leads</a> before anything opens.</p>
+
 <h3 id="philosophy-omarchy">Made for Omarchy</h3>
 <p>pneu wears whatever theme the desktop is wearing and changes when it does.
 It ships the pieces that tie it to the desktop: a bar widget, a theme hook and
@@ -480,6 +487,50 @@ Anything else downloads.</p>
 <p><kbd>X</kbd> unsubscribes using the message's own unsubscribe header,
 never a link in its body. It shows exactly where the request will go, and
 nothing is sent until you confirm.</p>
+
+<h3 id="desk-links">Links</h3>
+<p>Most mail has one link it wants you to follow. pneu finds it and puts it
+on a chip in the message's header: the key, the link's name and the site it
+leads to. <kbd>o</kbd> opens it.</p>
+
+<!-- Drawn: a message with its o chip and the pick outlined, its links
+     labelled, and what the key bar says as a label is typed. -->
+<div class="tdemo ldemo" aria-hidden="true">
+  <div class="tmsg">
+    <p class="thead"><b>Quillmate</b><span class="addr">&lt;hello@quillmate.example&gt;</span><span class="time">8:02 AM</span></p>
+    <p class="lchip"><span class="lkey">o</span><span class="tag">guess</span><span class="name">Confirm your email</span><span class="arrow">→</span><span class="dest">https://quillmate.example</span></p>
+    <div class="tbody">
+      <p class="ttitle">One more step</p>
+      <p class="lsay">Confirm your address and your account is ready.</p>
+      <p><span class="lk lbtn"><i>a</i>Confirm your email</span></p>
+      <p class="lfoot"><span class="lk"><i>s</i>Help</span><span class="lk"><i>d</i>Privacy</span><span class="lk"><i>f</i>Unsubscribe</span></p>
+    </div>
+  </div>
+  <div class="tlog">
+    <p class="tcap">the key bar, as you type</p>
+    <ol>
+      <li><span class="when">L</span><span class="what">4 links · type a label · Esc closes</span></li>
+      <li><span class="when">s</span><span class="what">⏎ opens https://quillmate.example/help</span></li>
+    </ol>
+  </div>
+</div>
+
+<p>Some senders declare that link in the message's markup, the way GitHub
+names “View Pull Request”. Where none is declared, pneu looks at the message
+as it's drawn and picks the link that looks like its button: styled as one, a
+few words that start with a verb, near the top. In a plain-text message it
+reads the words around each link instead. It picks only when one link stands
+clear of the rest, so a message with two equal buttons gets no chip. A guess
+is marked as one, and the link it picked is outlined in the message.</p>
+<p>The chip is the preview. The site it names comes from the address that
+will open, never from the words on the button. A known click-tracking
+redirector is marked “(redirect)”. And <kbd>o</kbd> opens only a chip that's
+on screen: if it has scrolled away, the first press brings it back and the
+next one opens.</p>
+<p><kbd>L</kbd> is for every other link. Each link in view gets a letter or
+two from the home row. Type it and the key bar shows the whole address.
+<kbd>Enter</kbd> opens it, and <kbd>Esc</kbd> closes. A label by itself opens
+nothing. Plain-text mail gets the chip and no labels.</p>
 
 <h3 id="desk-writing">Writing</h3>
 <p>Replies open under the thread, and a new message gets a page of its own.

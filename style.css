@@ -649,6 +649,23 @@ h1 {
 .doc .tdemo li { margin: 0; }
 .doc .tdemo b { color: var(--unread); font-weight: 700; }
 
+/* Links: the tracker demo's message and log, drawn for o and L. The chip,
+   the outline round the pick and the labels are the app's own. */
+.doc .ldemo { grid-template-columns: minmax(0, 1fr); }
+.ldemo .lchip { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 1ch; margin-top: 6px; padding: 0 .75ch; border: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--bg)); border-radius: 3px; }
+.ldemo .lchip .lkey { color: var(--accent); font-weight: 700; }
+.ldemo .lchip .tag { font-size: 12px; color: var(--muted); }
+.ldemo .lchip .arrow { color: var(--muted); }
+.ldemo .tbody > p + p { margin-top: 22px; }
+.ldemo .tbody > .lsay { margin-top: 0; }
+.ldemo .lk { position: relative; display: inline-block; text-decoration: underline; }
+.ldemo .lk i { position: absolute; left: -1ch; top: -.75em; padding: 0 3px; font: 700 12px/1.3 "JB", ui-monospace, monospace; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 2px; box-shadow: 0 0 0 1px var(--bg); }
+.ldemo .lbtn { padding: 7px 16px; font: 600 13px/1.5 system-ui, sans-serif; text-decoration: none; color: #fbf8f2; background: #1d1b19; border-radius: 4px; outline: 2px dashed var(--accent); outline-offset: 3px; }
+.ldemo .lfoot { display: flex; flex-wrap: wrap; gap: 6px 3ch; font: 12px/1.5 system-ui, sans-serif; color: #6b6762; }
+.ldemo .tlog li { grid-template-columns: 2ch minmax(0, 1fr); }
+.ldemo .tlog .when { color: var(--accent); font-weight: 700; }
+.ldemo .tlog .what { overflow-wrap: anywhere; }
+
 .doc-foot { padding-block: 22px 40px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }
 
 @media (max-width: 1180px) {
