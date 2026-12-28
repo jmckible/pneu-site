@@ -531,3 +531,136 @@ h1 {
   .shot.trio .lineup { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding: 6px clamp(8px, 2.6vw, 30px) 26px; }
   .shot.trio .phone { flex: none; width: 66%; scroll-snap-align: center; }
 }
+
+/* ---------- the manual ----------
+   Plain on purpose: a documentation page, not a desktop. No wallpaper, bar
+   or theme; a neutral light or dark by the system's setting, a sans for
+   reading and the mono for code, keys and drawings. The flash is the home
+   page's. Its tones still come from the same five variables, so the pieces
+   it borrows from the home page (the prompt, the tracker demo, the phones)
+   need no second set of rules. */
+:root.docs {
+  color-scheme: light dark;
+  --bg: #ffffff; --fg: #3f4350; --accent: #1e66f5; --selection: #e9edf6; --red: #d20f39;
+  --strong: #15171c; --muted: #666b78;
+  --lift: color-mix(in oklab, var(--fg) 4%, var(--bg));
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --barh: 56px; --pad: clamp(16px, 3vw, 40px);
+  scroll-padding-top: calc(var(--barh) + 24px);
+}
+@media (prefers-color-scheme: dark) {
+  :root.docs { --bg: #15161b; --fg: #c4c8d2; --accent: #7aa2f7; --selection: #252938; --red: #f7768e; --strong: #f2f3f6; --muted: #9196a5; }
+}
+.docs body { font: 16px/1.7 var(--sans); font-variant-ligatures: normal; }
+.doc-top, .doc, .doc-foot { padding-inline: max(var(--pad), calc((100% - 84rem) / 2)); }
+
+.doc-top { position: sticky; top: 0; z-index: 10; height: var(--barh); display: flex; align-items: center; gap: 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.doc-brand { display: flex; align-items: center; gap: 8px; font: 800 17px/1 "JB", ui-monospace, monospace; letter-spacing: -0.02em; color: var(--strong); text-decoration: none; }
+.doc-brand .pw-mark { font-size: 20px; color: var(--accent); }
+.doc-what { padding-left: 12px; border-left: 1px solid var(--border); font-size: 14px; line-height: 1.4; color: var(--muted); }
+.doc-top nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; }
+.doc-top nav a { color: var(--fg); text-decoration: none; }
+.doc-top nav a:hover { color: var(--strong); }
+
+.doc { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 13rem; column-gap: clamp(28px, 4vw, 64px); align-items: start; }
+.doc main { min-width: 0; max-width: 46rem; padding: 44px 0 88px; }
+
+.doc-nav, .doc-toc { position: sticky; top: var(--barh); max-height: calc(100svh - var(--barh)); overflow-y: auto; scrollbar-width: none; padding: 44px 0 32px; line-height: 1.35; }
+.doc-nav ol, .doc-toc ol { list-style: none; margin: 0; padding: 0; }
+/* The links' padding hangs outside the column, so their words line up with the header's. */
+.doc-nav { margin-left: -12px; font-size: 14.5px; }
+.doc-nav a { display: block; padding: 7px 12px; border-radius: 6px; color: var(--fg); text-decoration: none; }
+.doc-nav a:hover { color: var(--strong); background: var(--lift); }
+.doc-nav a[aria-current] { color: var(--accent); font-weight: 600; background: color-mix(in oklab, var(--accent) 9%, var(--bg)); }
+.doc-toc { font-size: 13.5px; }
+.doc-toc .toc-cap { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.doc-toc ol { border-left: 1px solid var(--border); }
+.doc-toc a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 1px solid transparent; color: var(--muted); text-decoration: none; }
+.doc-toc a:hover { color: var(--strong); }
+.doc-toc a.at { color: var(--accent); border-left-color: var(--accent); }
+
+.doc h1 { font: 800 clamp(32px, 3.6vw, 42px)/1.1 var(--sans); letter-spacing: -0.03em; color: var(--strong); margin: 0 0 14px; }
+.topic + .topic { margin-top: 60px; padding-top: 56px; border-top: 1px solid var(--border); }
+.topic > h2 { font: 750 30px/1.15 var(--sans); letter-spacing: -0.025em; color: var(--strong); margin: 0 0 10px; }
+.topic h3 { font: 650 19px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--strong); margin: 38px 0 8px; }
+.topic p { margin: 0 0 14px; }
+.topic .lede { font-size: 18.5px; line-height: 1.55; }
+.topic ul { margin: 0 0 14px; padding-left: 1.25em; }
+.topic li { margin-bottom: 6px; }
+.topic li::marker { color: var(--muted); }
+.topic strong, .topic b { font-weight: 600; color: var(--strong); }
+.topic p code, .topic li code { font: 500 .86em "JB", ui-monospace, monospace; padding: .12em .38em; border: 1px solid var(--border); border-radius: 4px; background: var(--lift); color: var(--strong); }
+.topic kbd { display: inline-block; font: 600 .8em/1.5 "JB", ui-monospace, monospace; padding: 0 .45em; border: 1px solid color-mix(in oklab, var(--fg) 24%, var(--bg)); border-bottom-width: 2px; border-radius: 4px; background: var(--lift); color: var(--strong); white-space: nowrap; vertical-align: .08em; }
+
+.topic .prompt { width: fit-content; max-width: 100%; margin-top: 20px; border-color: var(--border); border-radius: 8px; background: var(--lift); }
+.topic .copy { border-radius: 5px; }
+.topic .note { margin: 10px 0 0; max-width: none; font-size: 13.5px; }
+@media (min-width: 700px) { .topic .prompt code { white-space: nowrap; } }
+
+/* Pictures sit in a hairline frame, with no mat and no shadow. */
+.doc picture { display: block; }
+.doc figure { margin: 24px 0 28px; }
+.doc figcaption { margin-top: 10px; padding: 0; max-width: none; font-size: 13.5px; color: var(--muted); }
+.doc .print { padding: 0; border: 1px solid var(--border); border-radius: 8px; background: none; box-shadow: none; }
+@media (min-width: 561px) { .doc .print { overflow: hidden; } }
+.doc .phone { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset, 0 0 0 1px rgba(0, 0, 0, .5); }
+
+/* A diagram. Narrow, it keeps its size and scrolls. */
+.dia-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--lift); }
+.dia svg { display: block; width: 100%; min-width: 620px; max-width: 760px; height: auto; margin: 0 auto; font: 12.5px "JB", ui-monospace, monospace; }
+.dia text { text-anchor: middle; fill: var(--fg); }
+.dia .t { fill: var(--strong); font-weight: 700; }
+.dia .s { fill: var(--muted); font-size: 11px; }
+.dia .l { fill: var(--muted); font-size: 10.5px; }
+.dia .l.b { text-anchor: start; }
+.dia .l.e { text-anchor: end; }
+.dia .zl { text-anchor: start; fill: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; paint-order: stroke; stroke: var(--lift); stroke-width: 10px; }
+.dia .box { fill: var(--bg); stroke: color-mix(in oklab, var(--fg) 36%, var(--bg)); }
+.dia .box.hot { stroke: var(--accent); stroke-width: 1.5; }
+.dia .zone { fill: none; stroke: color-mix(in oklab, var(--fg) 30%, var(--bg)); stroke-dasharray: 4 4; }
+.dia .ln { fill: none; stroke: var(--muted); }
+.dia .ln.dash { stroke-dasharray: 3 3; }
+.dia .ln.end, .dia .ln.both { marker-end: url(#ah); }
+.dia .ln.both { marker-start: url(#ah); }
+.dia marker path { fill: var(--muted); }
+
+/* What happens, in order: numbered steps. */
+.trip { list-style: none; counter-reset: step; margin: 16px 0 20px; padding: 0; }
+.trip li { position: relative; counter-increment: step; margin: 0; padding: 0 0 16px 40px; }
+.trip li::before { content: counter(step); position: absolute; left: 0; top: .12em; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--lift); font: 600 12px/1 var(--sans); color: var(--strong); }
+.trip li::after { content: ""; position: absolute; left: 12px; top: calc(.12em + 28px); bottom: 2px; width: 1px; background: var(--border); }
+.trip li:last-child { padding-bottom: 0; }
+.trip li:last-child::after { display: none; }
+
+.tree { margin: 14px 0 16px; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.85 "JB", ui-monospace, monospace; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; background: var(--lift); }
+.tree b { font-weight: 600; }
+
+.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2px 32px; margin: 4px 0 8px; }
+.keys h4 { margin: 16px 0 4px; font: 600 12px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.keys ul { list-style: none; margin: 0; padding: 0; }
+.keys li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px; align-items: baseline; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+.keys .k { color: var(--muted); white-space: nowrap; }
+
+/* The tracker demo is the home page's, holding still. */
+.doc .tdemo { --bar: var(--lift); margin: 22px 0 24px; }
+.doc .tmsg { border-radius: 0 8px 8px 0; }
+.doc .tlog { border-radius: 8px; }
+.doc .tdemo p { margin: 0; max-width: none; }
+.doc .tdemo li { margin: 0; }
+.doc .tdemo b { color: var(--unread); font-weight: 700; }
+
+.doc-foot { padding-block: 22px 40px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }
+
+@media (max-width: 1180px) {
+  .doc { grid-template-columns: 13.5rem minmax(0, 1fr); }
+  .doc-toc { display: none; }
+}
+@media (max-width: 860px) {
+  /* The topics become a strip under the header, the one being read kept in view. */
+  .doc { display: block; }
+  .doc-nav { z-index: 5; max-height: none; margin-inline: calc(-1 * var(--pad)); padding: 0; overflow: auto hidden; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .doc-nav ol { display: flex; gap: 2px; width: max-content; padding: 8px calc(var(--pad) - 10px); }
+  .doc-nav a { padding: 6px 10px; white-space: nowrap; }
+  .doc main { padding-top: 30px; }
+  .topic > h2 { font-size: 26px; }
+}

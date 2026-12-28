@@ -1,5 +1,5 @@
-// The reading pages (privacy, terms, and the pages about sorting, the phone
-// and trackers): the same desktop, holding still. They open in
+// The reading pages (privacy and terms): the same desktop, holding still.
+// They open in
 // the last theme the reader saw on the home page (desk.js keeps it in
 // localStorage), else Tokyo Night, or Rose Pine on a light system. Loaded in
 // <head> after themes.js, so the colours are set before the first paint.

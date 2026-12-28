@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en" class="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The manual · pneu</title>
+<meta name="description" content="How pneu works, and why: what runs where, how mail is sorted, what a sender learns, the phone, and what pneu is trusted with.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pneu">
+<meta property="og:title" content="The pneu manual">
+<meta property="og:description" content="How pneu works, and why: what runs where, how mail is sorted, what a sender learns, the phone, and what pneu is trusted with.">
+<meta property="og:url" content="https://pneu.mckible.com/manual/">
+<meta property="og:image" content="https://pneu.mckible.com/manual/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The pneu postmark on manila paper, beside the words The manual">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../manual.js" defer></script>
+</head>
+<body>
+
+<!-- The manual is plain on purpose: a documentation page in a neutral light
+     or dark, with no desktop, wallpaper or theme. The flash is the home
+     page's. manual.js marks the topic being read and lists its headings in
+     the right-hand column. -->
+<header class="doc-top">
+  <a class="doc-brand" href="../"><span class="pw-mark" aria-hidden="true">&#xe000;</span>pneu</a>
+  <span class="doc-what">Manual</span>
+  <nav aria-label="Site"><a href="../">Home</a><a href="https://github.com/jmckible/pneu">GitHub</a></nav>
+</header>
+
+<div class="doc">
+
+<nav class="doc-nav" aria-label="Topics">
+  <ol>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#installation">Installation</a></li>
+    <li><a href="#desk">The desk</a></li>
+    <li><a href="#sorting">Sorting</a></li>
+    <li><a href="#trackers">Trackers</a></li>
+    <li><a href="#phone">The phone</a></li>
+    <li><a href="#machines">Other machines</a></li>
+    <li><a href="#security">Security</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="topic lead" id="top">
+<h1>The pneu manual</h1>
+<p class="lede">How pneu works, and why it works that way: what runs where,
+what each part does with your mail, and what it's trusted with.</p>
+</header>
+
+<!-- ======================================================= 1 -->
+<section class="topic" id="philosophy">
+<h2>Philosophy</h2>
+<p class="lede">The decisions that shaped everything else.</p>
+
+<h3 id="philosophy-gmail">Gmail stays the server</h3>
+<p>pneu is a view of your Gmail, not a move away from it. Your filters,
+Gmail's spam handling and the Gmail app on your phone all keep working.
+Archive a thread in pneu and it's archived in Gmail a few seconds later. Stop
+using pneu and there is nothing to move back.</p>
+
+<h3 id="philosophy-tools">Small tools, one job each</h3>
+<p>In true Linux fashion, pneu is built from specialized and battle tested
+tools. <a href="https://github.com/gauteh/lieer">lieer</a> syncs with Gmail.
+<a href="https://notmuchmail.org/">notmuch</a> indexes the mail on your disk.
+pneu is one Go program that draws what they hold. It has no database of its
+own, and mail moves to and from Google only through lieer.</p>
+
+<h3 id="philosophy-yours">Your machine, your keys</h3>
+<p>There is no pneu service. Your mail is on your own disk, a complete copy of
+it. You sign in to Google with an application you create yourself, so nothing
+is shared between pneu users, or with me. The phone reaches your machine over
+your own tailnet.</p>
+
+<h3 id="philosophy-keyboard">Keyboard first</h3>
+<p>Every action is a single key, and a bar along the bottom shows the keys
+until you know them. The mouse works everywhere, and nothing needs it.</p>
+
+<h3 id="philosophy-omarchy">Made for Omarchy</h3>
+<p>pneu wears whatever theme the desktop is wearing and changes when it does.
+It ships the pieces that tie it to the desktop: a bar widget, a theme hook and
+a launcher entry. Where its window lives, on a keybinding or in a scratchpad,
+is yours to decide.</p>
+
+<h3 id="philosophy-strangers">Mail is written by strangers</h3>
+<p>Anyone can send you anything, so every message is treated as hostile. It's
+drawn inside a sandbox that can't run scripts. It can't load a picture from
+its sender. And what it says about itself is never taken as proof: a sender's
+name counts only when its signature checks out.</p>
+
+<h3 id="philosophy-quiet">Nothing happens behind your back</h3>
+<p>pneu never archives, deletes or unsubscribes by itself. Sorting decides
+which list a message appears in, and nothing more. Every move has its undo.
+A message that might have been sent is never sent a second time.</p>
+
+<h3 id="philosophy-agent">Installed and changed by your agent</h3>
+<p>There is no install script. The instructions are written for your coding
+agent to follow, a step at a time, and they open by telling it to treat the
+repository as untrusted code from a stranger and to check its claims before
+running anything. After that, changing pneu is a prompt away.</p>
+
+<h3 id="philosophy-edges">It says what it doesn't do</h3>
+<p>pneu writes plain text. It doesn't label, forward, block a sender or answer
+an invitation. For those, <kbd>v</kbd> opens the thread in Gmail. That one key
+is what makes it safe to leave things out.</p>
+</section>
+
+<!-- ======================================================= 2 -->
+<section class="topic" id="architecture">
+<h2>Architecture</h2>
+<p class="lede">One machine of yours holds the mail. Everything else is a
+window onto it.</p>
+
+<h3 id="architecture-pieces">The pieces</h3>
+<figure class="dia">
+<div class="dia-scroll">
+<svg viewBox="0 0 720 332" role="img" aria-labelledby="dia-pieces-t dia-pieces-d">
+<title id="dia-pieces-t">The pieces of a pneu server</title>
+<desc id="dia-pieces-d">Gmail talks to lieer over the Gmail API. On your machine, lieer writes a mail folder, notmuch indexes it, and pneu reads the index, runs lieer every 30 seconds, and serves an app window and a bar widget.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z"/></marker>
+</defs>
+<rect class="zone" x="198.5" y="20.5" width="504" height="294" rx="3"/>
+<text class="zl" x="212" y="24.5">your machine</text>
+
+<rect class="box" x="8.5" y="58.5" width="112" height="64" rx="2"/>
+<text class="t" x="64.5" y="86">Gmail</text>
+<text class="s" x="64.5" y="105">Google's servers</text>
+
+<path class="ln both" d="M124 90.5H210"/>
+<text class="l" x="159" y="80">Gmail API</text>
+
+<rect class="box" x="214.5" y="58.5" width="130" height="64" rx="2"/>
+<text class="t" x="279.5" y="86">lieer</text>
+<text class="s" x="279.5" y="105">syncs, both ways</text>
+
+<path class="ln end" d="M348 90.5H370"/>
+
+<rect class="box" x="374.5" y="58.5" width="150" height="64" rx="2"/>
+<text class="t" x="449.5" y="86">~/mail/&lt;account&gt;</text>
+<text class="s" x="449.5" y="105">a file per message</text>
+
+<path class="ln end" d="M528 90.5H550"/>
+
+<rect class="box" x="554.5" y="58.5" width="130" height="64" rx="2"/>
+<text class="t" x="619.5" y="86">notmuch</text>
+<text class="s" x="619.5" y="105">the index</text>
+
+<path class="ln both" d="M619.5 126V166"/>
+<text class="l e" x="611" y="150">reads, and writes tags</text>
+
+<path class="ln end dash" d="M370 202.5H279.5V126"/>
+<text class="l e" x="270" y="160">runs it</text>
+<text class="l e" x="270" y="174">every 30s</text>
+
+<rect class="box hot" x="374.5" y="170.5" width="310" height="64" rx="2"/>
+<text class="t" x="529.5" y="198">pneu</text>
+<text class="s" x="529.5" y="217">one Go program, on 127.0.0.1 only</text>
+
+<path class="ln end" d="M444.5 238V262"/>
+<path class="ln end" d="M614.5 238V262"/>
+
+<rect class="box" x="374.5" y="266.5" width="140" height="34" rx="2"/>
+<text class="t" x="444.5" y="288">app window</text>
+<rect class="box" x="544.5" y="266.5" width="140" height="34" rx="2"/>
+<text class="t" x="614.5" y="288">bar widget</text>
+</svg>
+</div>
+<figcaption>A server. Only lieer moves mail to or from Google.</figcaption>
+</figure>
+
+<ul>
+<li><strong>lieer</strong> syncs each Gmail account through the Gmail API
+into a folder of plain files, one for each message. It works both ways: new
+mail comes down, and what you archive or star goes back up.</li>
+<li><strong>notmuch</strong> indexes that folder. Every list in pneu is a
+notmuch query, and search is notmuch's own, passed straight through.</li>
+<li><strong>pneu</strong> is a single Go binary. It serves the app at
+<code>pneu.localhost:7317</code>, on this machine only, runs lieer every 30
+seconds, and opens as an app window of your Chromium-family browser.</li>
+<li><strong>The bar widget</strong> reads one small status file, which pneu
+rewrites whenever the mail changes. It never polls.</li>
+</ul>
+
+<h3 id="architecture-browser">Why a browser window</h3>
+<p>Mail is HTML, and Chromium is the engine that draws it. That is the whole
+reason pneu is a web app. Your browser is already running, so one more window
+costs nearly nothing, and a native reader would have to load a second engine
+to do the same work.</p>
+
+<h3 id="architecture-accounts">One index for each account</h3>
+<p>Each account has its own folder, its own index and its own sign-in. The
+inbox you see is their inboxes merged by date.</p>
+<p>They're kept apart because notmuch files a message under its Message-ID. A
+message both accounts hold, mail between them or a Cc to both, would share one
+set of labels in a single index, and each account's sync would rewrite them to
+its own.</p>
+
+<h3 id="architecture-arrives">When mail arrives</h3>
+<ol class="trip">
+<li><b>Gmail receives a message.</b></li>
+<li><b>pneu hears of it.</b> lieer asks every 30 seconds. With Instant mail
+on, Google sends a nudge within seconds.</li>
+<li><b>lieer downloads it</b> into your mail folder, and notmuch indexes
+it.</li>
+<li><b>pneu looks it over.</b> With sorting on, it checks the sender's
+signature and gives the message a level. And it fetches the message's
+pictures, once, so that opening it later asks nothing of the sender.</li>
+<li><b>You hear of it.</b> The bar's count moves and any open window draws
+the new row. If the message is at Now, the phone buzzes.</li>
+</ol>
+
+<h3 id="architecture-key">When you press a key</h3>
+<ol class="trip">
+<li><b>You press <kbd>a</kbd>.</b> The row closes at once and the next one
+moves into the cursor.</li>
+<li><b>pneu writes the change to notmuch.</b> It names the messages you were
+shown, not the thread, so a reply that arrived while you were reading stays
+in the inbox.</li>
+<li><b><kbd>z</kbd> takes it back,</b> if you didn't mean it.</li>
+<li><b>lieer pushes it to Gmail</b> a few seconds later, and every other
+place you read mail agrees.</li>
+</ol>
+
+<h3 id="architecture-instant">Instant mail</h3>
+<p>Optional, for each account. Gmail can watch a mailbox and post “something
+changed” to a Pub/Sub topic in a Google Cloud project of your own. pneu keeps
+a request open on that topic, so it only ever connects out and nothing new is
+reachable from the internet. A message there means “sync this account now”
+and nothing else: pneu never reads what it says, and the mail itself still
+comes through lieer.</p>
+<p>It costs a second Google Cloud project and one more consent for each
+mailbox, which lets pneu see that mailbox's labels and headers, never a body.
+The sync every 30 seconds stays exactly as it is.</p>
+
+<h3 id="architecture-windows">One archive, many windows</h3>
+<figure class="dia">
+<div class="dia-scroll">
+<svg viewBox="0 0 720 300" role="img" aria-labelledby="dia-win-t dia-win-d">
+<title id="dia-win-t">One server, three windows</title>
+<desc id="dia-win-d">The server syncs with Gmail and holds the only copy of the mail. Its own desk reaches it on loopback. A laptop and an iPhone reach it over Tailscale. A notification crosses Apple, encrypted.</desc>
+<rect class="box" x="8.5" y="112.5" width="112" height="64" rx="2"/>
+<text class="t" x="64.5" y="140">Gmail</text>
+<text class="s" x="64.5" y="159">Google's servers</text>
+
+<path class="ln both" d="M124 144.5H206"/>
+<text class="l" x="165" y="134">lieer</text>
+
+<rect class="box hot" x="210.5" y="92.5" width="180" height="104" rx="2"/>
+<text class="t" x="300.5" y="124">your server</text>
+<text class="s" x="300.5" y="146">lieer · notmuch · pneu</text>
+<text class="s" x="300.5" y="164">the only copy</text>
+<text class="s" x="300.5" y="180">of the mail</text>
+
+<path class="ln end" d="M394 112.5H440V49.5H556"/>
+<text class="l" x="498" y="40">loopback</text>
+<rect class="box" x="560.5" y="24.5" width="140" height="50" rx="2"/>
+<text class="t" x="630.5" y="46">its own desk</text>
+<text class="s" x="630.5" y="63">window and bar</text>
+
+<path class="ln both" d="M394 144.5H556"/>
+<text class="l" x="475" y="134">Tailscale</text>
+<text class="l" x="475" y="160">paired keys</text>
+<rect class="box" x="560.5" y="119.5" width="140" height="50" rx="2"/>
+<text class="t" x="630.5" y="141">a laptop</text>
+<text class="s" x="630.5" y="158">a client: no mail</text>
+
+<path class="ln both" d="M394 176.5H440V227.5H556"/>
+<text class="l" x="498" y="218">Tailscale</text>
+<rect class="box" x="560.5" y="214.5" width="140" height="50" rx="2"/>
+<text class="t" x="630.5" y="236">your iPhone</text>
+<text class="s" x="630.5" y="253">Home Screen app</text>
+
+<path class="ln end dash" d="M300.5 200V254.5H346"/>
+<rect class="box" x="350.5" y="236.5" width="100" height="36" rx="2"/>
+<text class="t" x="400.5" y="259">Apple</text>
+<path class="ln end dash" d="M454 254.5H556"/>
+<text class="l" x="400.5" y="290">a notification, encrypted</text>
+</svg>
+</div>
+<figcaption>The server is the machine that holds the mail. The rest keep
+none of it.</figcaption>
+</figure>
+<p>A laptop can run pneu as a <a href="#machines">client</a>: the same app,
+showing the server's mail over Tailscale. <a href="#phone">The phone</a> is a
+third window onto the same archive.</p>
+
+<h3 id="architecture-files">Where things live</h3>
+<pre class="tree"><b>~/mail/&lt;account&gt;/</b>            the mail, its index, and lieer's sign-in
+<b>~/.config/pneu/config.json</b>   your accounts and settings
+<b>~/.config/pneu/&lt;account&gt;/</b>    your Google application, notmuch's config
+<b>~/.config/pneu/theme.css</b>     the current theme's four colours
+<b>~/.local/state/pneu/</b>         status.json for the bar, the install's token
+<b>~/.local/bin/pneu</b>            the program</pre>
+</section>
+
+<!-- ======================================================= 3 -->
+<section class="topic" id="installation">
+<h2>Installation</h2>
+<p class="lede">You don't run an installer. You hand the instructions to
+your agent, and it walks you through.</p>
+
+<div class="prompt">
+  <code><span class="ps" aria-hidden="true">❯ </span><span class="cmd">Install pneu by following INSTALL.md at <wbr>github.com/jmckible/pneu</span></code>
+  <button class="copy" type="button">copy</button>
+</div>
+<p class="note">Paste it into your agent (<kbd class="key">Super</kbd> + <kbd class="key">`</kbd>)</p>
+
+<h3 id="installation-need">What you need</h3>
+<ul>
+<li><strong>Omarchy.</strong></li>
+<li><strong>A Chromium-family default browser:</strong> Chromium, Chrome,
+Brave, Edge, Vivaldi, Opera or Helium. With any other, the window opens in
+Chromium.</li>
+<li><strong>A Gmail or Google Workspace account,</strong> or several.</li>
+</ul>
+
+<h3 id="installation-steps">What your agent does</h3>
+<ol class="trip">
+<li><b>Briefs you.</b> What is about to happen, what you'll be asked for, and
+where it will stop and wait.</li>
+<li><b>Audits the repository.</b> pneu makes a list of claims about itself,
+each with a way to check it. The agent reports what it verified, what it
+couldn't and anything that contradicts a claim, and you decide whether to go
+on.</li>
+<li><b>Installs the packages.</b> notmuch and Go from the Arch repos, and
+lieer built from the AUR as you, never as root. One password dialog.</li>
+<li><b>Builds pneu</b> from the checkout.</li>
+<li><b>Creates your Google application,</b> with you. About ten short
+screens in Google Cloud Console, one at a time. This is the long part.</li>
+<li><b>Sets up the account.</b> One Google consent screen.</li>
+<li><b>Starts the service,</b> which begins the first download, and adds the
+launcher entry, the theme hook and the bar widget.</li>
+</ol>
+
+<h3 id="installation-never">What never happens</h3>
+<ul>
+<li>Your agent never sees your password. The system's dialog takes it.</li>
+<li>Nothing is piped from the internet into a shell, and nothing is installed
+before you say so.</li>
+<li>The Google Cloud project and its application are yours, made by you. I
+have no access to either.</li>
+</ul>
+
+<h3 id="installation-expect">Worth knowing beforehand</h3>
+<ul>
+<li><strong>The audit reads like a security incident.</strong> One of its
+tests attacks pneu's mail viewer on purpose and prints words like
+<code>pwned</code> and <code>tracker</code>. Passing means every attack
+failed.</li>
+<li><strong>Google will say the app isn't verified.</strong> It says that
+about every personal application nobody has submitted for review. The app is
+your own, just created.</li>
+<li><strong>The first download takes hours</strong> on a large mailbox. The
+inbox is readable within minutes. Archive, star and send wait until it's
+done.</li>
+</ul>
+
+<h3 id="installation-more">Afterwards</h3>
+<p>Each of these is optional, set up any time later by asking your agent to
+follow its section of
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md">INSTALL.md</a>.</p>
+<ul>
+<li><strong><a href="#sorting">Sorting mail</a>.</strong> Now, Today, Later
+and Noise.</li>
+<li><strong><a href="#phone">A phone</a>.</strong> Your iPhone, over
+Tailscale.</li>
+<li><strong><a href="#architecture-instant">Instant mail</a>.</strong> New
+mail within seconds.</li>
+<li><strong><a href="#machines">Let other machines in</a>.</strong> A laptop
+as a client of this machine.</li>
+<li><strong><a href="#phone-photos">Sender photos</a>.</strong> From your
+Google Contacts.</li>
+</ul>
+
+<h3 id="installation-update">Updating and removing</h3>
+<p><code>pneu update</code> shows the incoming commits and asks. It builds
+the new program beside the old one before it swaps them, and if the new one
+doesn't answer within 20 seconds it puts everything back.</p>
+<p>To remove pneu, ask your agent to follow “Uninstall”. It asks whether to
+keep the downloaded mail and which packages to remove. Gmail still has all of
+your mail either way.</p>
+</section>
+
+<!-- ======================================================= 4 -->
+<section class="topic" id="desk">
+<h2>The desk</h2>
+<p class="lede">pneu on your computer: one window, driven from the
+keyboard.</p>
+
+<figure class="shot">
+<div class="print"><picture><source media="(prefers-color-scheme: light)" srcset="../themes/catppuccin-latte-app.webp"><img src="../themes/tokyo-night-app.webp" width="2000" height="1171" alt="pneu: the inbox in two sections, Now and Today, beside an open thread, in the current Omarchy theme" loading="lazy"></picture></div>
+<figcaption>The tube down the left, the list, and an open thread. The key
+bar runs along the bottom.</figcaption>
+</figure>
+
+<h3 id="desk-window">The window</h3>
+<p>Down the left is the tube, a column of views: Inbox, Starred, Sent, All,
+Spam and Trash, with Later and Noise after Inbox once sorting is on. Each has
+a number, and that number is its key.</p>
+<p>There are two panes, the list and the thread. With room they sit side by
+side. Exactly one has the keys at a time, and the bar along the bottom lists
+them. A hint steps aside once you've used its key three times.
+<kbd>?</kbd> shows every key.</p>
+
+<h3 id="desk-keys">Keys</h3>
+<div class="keys">
+<section><h4>Move</h4>
+<ul>
+<li><span class="k"><kbd>j</kbd> <kbd>k</kbd></span> down and up, or the arrows</li>
+<li><span class="k"><kbd>g</kbd> <kbd>G</kbd></span> first and last row</li>
+<li><span class="k"><kbd>&lt;</kbd> <kbd>&gt;</kbd></span> newer and older page</li>
+<li><span class="k"><kbd>Enter</kbd></span> open the thread</li>
+<li><span class="k"><kbd>n</kbd> <kbd>p</kbd></span> next and previous message</li>
+<li><span class="k"><kbd>u</kbd></span> back to the list</li>
+<li><span class="k"><kbd>x</kbd></span> select a row</li>
+</ul></section>
+<section><h4>Act</h4>
+<ul>
+<li><span class="k"><kbd>a</kbd></span> archive</li>
+<li><span class="k"><kbd>t</kbd></span> trash</li>
+<li><span class="k"><kbd>!</kbd></span> spam</li>
+<li><span class="k"><kbd>s</kbd></span> star</li>
+<li><span class="k"><kbd>U</kbd></span> mark unread</li>
+<li><span class="k"><kbd>z</kbd></span> undo</li>
+<li><span class="k"><kbd>m</kbd></span> move to another level</li>
+</ul></section>
+<section><h4>Write</h4>
+<ul>
+<li><span class="k"><kbd>w</kbd></span> a new message</li>
+<li><span class="k"><kbd>r</kbd></span> reply to all</li>
+<li><span class="k"><kbd>R</kbd></span> reply to the sender</li>
+<li><span class="k"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span> send</li>
+</ul></section>
+<section><h4>In a thread</h4>
+<ul>
+<li><span class="k"><kbd>o</kbd></span> open its main link</li>
+<li><span class="k"><kbd>L</kbd></span> label every link</li>
+<li><span class="k"><kbd>f</kbd></span> view attachments</li>
+<li><span class="k"><kbd>X</kbd></span> unsubscribe</li>
+<li><span class="k"><kbd>v</kbd></span> open in Gmail</li>
+</ul></section>
+<section><h4>Panes</h4>
+<ul>
+<li><span class="k"><kbd>h</kbd> <kbd>l</kbd></span> the list, the thread</li>
+<li><span class="k"><kbd>Tab</kbd></span> switch</li>
+<li><span class="k"><kbd>+</kbd></span> maximize</li>
+</ul></section>
+<section><h4>Anywhere</h4>
+<ul>
+<li><span class="k"><kbd>1</kbd> to <kbd>8</kbd></span> the views</li>
+<li><span class="k"><kbd>/</kbd></span> search</li>
+<li><span class="k"><kbd>S</kbd></span> sync now</li>
+<li><span class="k"><kbd>?</kbd></span> every key</li>
+</ul></section>
+</div>
+
+<h3 id="desk-search">Search</h3>
+<p><kbd>/</kbd> searches every account at once, in notmuch's query language:
+<code>from:tessa</code>, <code>subject:offsite</code>,
+<code>tag:attachment</code>, or just words. The index is on your disk, so it
+answers at once and works offline.</p>
+
+<h3 id="desk-reading">Reading</h3>
+<p>A thread opens with its newest message unfolded and what you've already
+read folded to a line each. A reply's trailing copy of what it answers is
+tucked behind a small pill.</p>
+<p><kbd>f</kbd> opens attachments in a viewer: images, PDFs, audio and video,
+text, spreadsheets as tables, Markdown, invitations, and the listing of a zip.
+Anything else downloads.</p>
+<p><kbd>X</kbd> unsubscribes using the message's own unsubscribe header,
+never a link in its body. It shows exactly where the request will go, and
+nothing is sent until you confirm.</p>
+
+<h3 id="desk-writing">Writing</h3>
+<p>Replies open under the thread, and a new message gets a page of its own.
+Both are plain text. Files attach from the paperclip or by dropping them on
+the page, and an image pasted into the text is sent in place.</p>
+<p>A draft is kept as you type, with its files. And a send is never
+repeated. If pneu can't tell whether a message went out, it says “May have
+been sent: check Sent in Gmail” and won't send that draft again.</p>
+
+<h3 id="desk-theme">The theme</h3>
+<p>A hook runs on every Omarchy theme change and hands pneu four colours:
+background, foreground, accent and selection. Every other tone in the app is
+mixed from those, so a theme with a dim palette can't dim the app.</p>
+<p>A message that sets no colours of its own is drawn in the theme's. One
+that does keeps a light sheet, like a document lying on the desk.</p>
+
+<h3 id="desk-bar">The bar</h3>
+<p>The widget shows pneu's mark and a count. With sorting on, the count is
+what wants you now or today, and it takes the accent only for Now. Hover for
+who it's from.</p>
+<p>It also warns when an account's sync is failing, because an expired
+sign-in is otherwise silent. A right click offers “Fix with agent” when there
+is something to fix. There are two styles: the standard one, and Minimal,
+which appears only for unread mail or a warning.</p>
+</section>
+
+<!-- ======================================================= 5 -->
+<section class="topic" id="sorting">
+<h2>Sorting</h2>
+<p class="lede">pneu can sort your inbox by how soon each message needs you.
+It's off until you turn it on, and it never archives or deletes anything by
+itself.</p>
+
+<figure class="shot trio">
+<div class="lineup">
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-inbox-light.webp"><img src="../img/phone-inbox-dark.webp" width="780" height="1688" alt="pneu on an iPhone: the inbox, two messages under Now and the rest under Today" loading="lazy"></picture></div>
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-later-light.webp"><img src="../img/phone-later-dark.webp" width="780" height="1688" alt="pneu on an iPhone: the Later list, each row ending in why it is there, under a Clear button that says how many go to Trash and how many to Archive" loading="lazy"></picture></div>
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-noise-light.webp"><img src="../img/phone-noise-dark.webp" width="780" height="1688" alt="pneu on an iPhone: the Noise list, under a Trash all button" loading="lazy"></picture></div>
+</div>
+<figcaption>The inbox is Now and Today. Later and Noise are lists of their own.</figcaption>
+</figure>
+
+<h3 id="sorting-levels">Four levels</h3>
+<p>Every message in the inbox gets one.</p>
+<ul>
+<li><strong>Now</strong> is mail that should interrupt you. It's counted on the
+bar in the accent colour, and it's the only level that buzzes the phone.</li>
+<li><strong>Today</strong> is mail to see soon: the rest of the inbox.</li>
+<li><strong>Later</strong> is mail to read sometime. Newsletters, receipts,
+notices.</li>
+<li><strong>Noise</strong> is the paper trail, and junk.</li>
+</ul>
+<p>A thread sits at the highest level among its messages. Mail you had already
+read when sorting was turned on stays in the inbox.</p>
+
+<h3 id="sorting-decides">Who decides</h3>
+<p>Three things, in this order. The first with an answer wins.</p>
+<ul>
+<li><strong>Your rule for the sender.</strong> You make one by moving a
+message, below.</li>
+<li><strong>What pneu can verify.</strong> Mail from someone you have written
+to is Now. On GitHub, a person's mention, review request, or comment on
+something assigned to you is Now in the repositories of owners you name, and
+Today anywhere else. A bare event,
+a merge or a close, is Noise, and a bot never interrupts. Mail with list
+headers starts at Later.</li>
+<li><strong>A model, if you chose one,</strong> for whatever the rules left
+open. Telling a newsletter from a notice nobody needs is its whole job.</li>
+</ul>
+
+<h3 id="sorting-interrupt">Who can interrupt you</h3>
+<p>Only a rule puts arriving mail at Now, and only for a sender whose DKIM
+signature checks out. pneu verifies that signature itself when the mail
+arrives. A model can raise mail no higher than Today. You can move a thread to
+Now by hand, and that never buzzes.</p>
+<p>So a stranger's mail can't buzz your phone, however urgent it reads, and a
+phish doesn't get there by sounding like your bank. A real first message from
+someone new waits in Today.</p>
+<p>Two openings are left. A signature vouches for a domain, not a person: if a
+domain lets one of its users send as another, pneu can't tell them apart. And
+in a GitHub repository whose owner you named, anyone who can mention you
+reaches Now.</p>
+
+<h3 id="sorting-leaves">What leaves your machine</h3>
+<p>With rules alone, no mail. Checking a signature is a DNS lookup of the
+sender's domain, and nothing more.</p>
+<p>With Claude, a message the rules couldn't place goes to Anthropic, through
+the <code>claude</code> command line tool, under the login that tool already
+has. What goes is its From, To, Cc, Subject, Date and List-Id, whether it has
+bulk headers, and the first 2,000 characters of its text. With it go the dates
+and subjects of up to five other messages from the same sender in the two
+weeks before, and what the tool adds itself: a line about its environment and
+your login's email address. Never an attachment.</p>
+<p>Each message goes once for as long as pneu keeps the answer, and again only
+if your notes change or a pneu update changes the prompt. At most 500 messages
+a day for each account. pneu never reads the tool's token. It runs the tool
+with no tools and no MCP servers, and checks on every run that it started that
+way.</p>
+<p>With a program of your own, the same message goes to it as JSON, and it
+answers with a level. That is how a local model plugs in. Nothing leaves the
+machine unless your program sends it.</p>
+<p>With either, a short file of notes tells the model your standing
+preferences in your own words: “Mail from schools is today.” The notes go
+along with each message. They can't make anything Now.</p>
+
+<h3 id="sorting-correct">Correcting it</h3>
+<p>Press <kbd>m</kbd> on a thread and pick a level. For a sender pneu could
+verify, that makes a rule: their mail goes there from now on. Press
+<kbd>s</kbd> first for “Just this thread”, which moves the one thread and
+marks it yours, so nothing sorts it again. Mail pneu couldn't verify, and
+GitHub's, starts at the thread. The dialog shows the exact address or list a
+rule will match, and whether that sender is verified, before anything is
+saved. Both undo with <kbd>z</kbd>. On the phone it's a press and hold.</p>
+
+<figure class="shot">
+<div class="print"><picture><source media="(prefers-color-scheme: light)" srcset="../themes/catppuccin-latte-chooser.webp"><img src="../themes/tokyo-night-chooser.webp" width="1760" height="1024" alt="pneu's attention dialog over the Later list: the sender a rule would match, a note that the message isn't signed, and the four levels" loading="lazy"></picture></div>
+<figcaption>The dialog on an unsigned newsletter. A rule for it can go as low as you like, and no higher than Today.</figcaption>
+</figure>
+
+<h3 id="sorting-empty">Emptying Later and Noise</h3>
+<p>Each row in Later and Noise says why it's there: what kind of mail it is,
+and who decided. When you've seen enough, <kbd>A</kbd> files every thread on
+the page in front of you. In Noise everything goes to Trash. In Later each thread goes the way that kind of
+mail usually goes, some to Archive and some to Trash. One undo takes it
+back.</p>
+
+<figure class="shot">
+<div class="print"><picture><source media="(prefers-color-scheme: light)" srcset="../themes/catppuccin-latte-later.webp"><img src="../themes/tokyo-night-later.webp" width="1760" height="576" alt="pneu's Later list: seven threads, each ending in a line such as “bulk · model” or “transactional · model”" loading="lazy"></picture></div>
+<figcaption>Later, with its reasons.</figcaption>
+</figure>
+
+<h3 id="sorting-not">What it doesn't do</h3>
+<p>Sorting places mail in a list and decides whether the phone buzzes. It
+never archives, trashes, unsubscribes, marks read or writes a label. The
+levels live in pneu's own files, not in Gmail, so Gmail's inbox still holds
+every message, and if you remove pneu, Gmail is exactly as it was.</p>
+
+<h3 id="sorting-on">Turning it on</h3>
+<p>Sorting is set per account. Ask your agent to follow “Sorting mail” in
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md#sorting-mail">INSTALL.md</a>.
+It will ask which of the three you want: rules alone, Claude, or a program of
+your own.</p>
+</section>
+
+<!-- ======================================================= 6 -->
+<section class="topic" id="trackers">
+<h2>Trackers</h2>
+<p class="lede">A message full of remote images is a message that reports
+back. This is what pneu lets it say.</p>
+
+<h3 id="trackers-what">What tracking is</h3>
+<p>A marketing email usually carries an image one pixel wide, at an address
+made for you alone. When your mail client loads it, the sender's server
+records the time, your IP address, and what you were reading on. Links do the
+same work: each is rewritten to pass through the sender's server, tagged with
+who you are.</p>
+
+<h3 id="trackers-once">The server fetches, once</h3>
+<p>pneu never lets your browser load an image from a sender. When mail
+arrives, pneu's server fetches the message's images itself, one time, and
+keeps them. Whatever you read on, the desk or the phone, the pictures come
+from your own machine. Opening that message makes no request to anyone.</p>
+<p>So the sender sees one visit, from your server, when it picks the mail up.
+They see it whether you read the mail that night, next month or never, which
+makes it worthless as a read receipt.</p>
+
+<div class="tdemo">
+  <div class="tmsg">
+    <p class="thead"><b>The Weekend Reader</b><span class="addr">&lt;issue@weekendreader.example&gt;</span><span class="time">6:00 AM</span></p>
+    <p class="tchip"><span>blocked · Substack pixel</span></p>
+    <div class="tbody">
+      <p class="tissue">Issue 112 · September 19, 2026</p>
+      <p class="ttitle">The case for boring software</p>
+      <p class="tlink"><span class="was">weekendreader.example/112?utm_source=email&amp;utm_campaign=issue-112</span><span class="is">weekendreader.example/112</span></p>
+    </div>
+  </div>
+  <div class="tlog">
+    <p class="tcap">what the sender saw</p>
+    <ol>
+      <li><span class="when">6:00 AM</span><span class="what">one image, fetched by your server</span></li>
+      <li><span class="when">9:14 AM</span><span class="what">you open it<em>nothing</em></span></li>
+      <li><span class="when">9:40 PM</span><span class="what">you read it again, on the phone<em>nothing</em></span></li>
+    </ol>
+  </div>
+</div>
+
+<h3 id="trackers-known">Known trackers are never fetched</h3>
+<p>pneu carries a list of the hosts that tracking services serve their pixels
+from, drawn from public lists and from what turned up in real mail. An image
+from one of them is dropped and never requested, by the server or by you.</p>
+<p>An image too small to see, or hidden, is dropped from the page as well. If
+its host isn't on the list, the server may have fetched it once on arrival,
+like any other picture. That tells the sender the mail arrived, not that you
+read it.</p>
+<p>On the desk the message then says who tried, on a small chip under its
+header: “blocked · Substack pixel”. It says what pneu did, not what the
+sender is. The names come from pneu's own list, never from the message.</p>
+
+<h3 id="trackers-links">Links</h3>
+<p>The <code>utm_</code> parameters are stripped from every link in an HTML
+message. Where a link is a wrapper with its real destination written inside
+it, pneu points the link at that destination, for the three wrappers where
+that is certain. What the link shows is exactly what opens.</p>
+
+<h3 id="trackers-still">What they still learn</h3>
+<ul>
+<li><strong>That the mail arrived, and your server's address.</strong> Once.
+If your server is the desktop at home, that is your home's address. It isn't
+where you are when you read.</li>
+<li><strong>A click.</strong> Most marketing links are opaque: nothing in
+them says where they lead until the sender's server answers. pneu can't
+unwrap those, and following one tells them you did.</li>
+<li><strong>When you open old mail.</strong> A message that arrived before
+pneu was fetching for you, or whose pictures have since left the cache, is
+fetched when you open it. Still by the server, so they learn the time and
+nothing about your device.</li>
+<li><strong>When you press Load images.</strong> Mail in Spam or Trash isn't
+fetched for when it arrives, and neither is a picture past a message's first
+60. The button has the server fetch them at that moment, so they learn that
+time.</li>
+<li><strong>Nothing changes in plain text.</strong> A plain-text message is
+shown as written, and its links are left alone.</li>
+</ul>
+
+<h3 id="trackers-narrow">Why the fetcher is narrow</h3>
+<p>A server that fetches whatever a stranger's mail names is a hazard of its
+own, so this one does very little. HTTPS only. Public addresses only, checked
+when the name is looked up and again on the socket before it connects, so mail
+can't use the fetcher to reach into your network. No cookies and no referrer.
+Three redirects at most. A budget on what it will fetch in an hour. It keeps
+only what is a PNG, JPEG, GIF or WebP. And nothing about what it fetched, not
+an address and not a host, is ever written to a log.</p>
+
+<h3 id="trackers-on">Nothing to turn on</h3>
+<p>It runs for every account from the first start. There is nothing to turn
+on, and no switch to turn it off.</p>
+</section>
+
+<!-- ======================================================= 7 -->
+<section class="topic" id="phone">
+<h2>The phone</h2>
+<p class="lede">The machine that holds your mail serves it to your phone, over
+your own tailnet. Nothing comes from a store, and no service of mine sits
+between the two.</p>
+
+<figure class="shot duo">
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-inbox-light.webp"><img src="../img/phone-inbox-dark.webp" width="780" height="1688" alt="pneu on an iPhone: the inbox, two messages under Now and the rest under Today" loading="lazy"></picture></div>
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-thread-light.webp"><img src="../img/phone-thread-dark.webp" width="780" height="1688" alt="pneu on an iPhone: a thread, with archive, trash and reply under the thumb" loading="lazy"></picture></div>
+</figure>
+
+<h3 id="phone-there">How it gets there</h3>
+<p>pneu listens on your machine's Tailscale address, with HTTPS, for one kind
+of visitor: a phone you have paired. You pair by scanning a QR code at the
+server's terminal and typing back the six digits the phone shows. Then you add
+the page to the Home Screen, and from there it opens full screen, like any
+app.</p>
+<p>Only that Home Screen app holds the session. A browser tab can't use it,
+and a connection from any device that isn't a paired phone is closed before
+TLS begins.</p>
+
+<h3 id="phone-looks">It looks like the phone, not the desk</h3>
+<p>On the desk pneu is monospace and driven from the keyboard. None of that
+suits a thumb, so the phone's pages take their cues from iOS: the system font,
+large titles, sheets that drag down to close, light or dark with the
+phone.</p>
+<p>Swipe a row left to archive it, or to trash it when it's the kind of mail
+you usually trash. Press and hold for everything else. Pull down to sync.
+Under an open thread sit the four things a thumb wants: more, archive, trash,
+reply. Every action has its Undo.</p>
+
+<figure class="shot duo">
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-sheet-light.webp"><img src="../img/phone-sheet-dark.webp" width="780" height="1688" alt="pneu on an iPhone: a sheet over the inbox for one thread, offering Archive, Trash, Unstar, Mark read, Spam and Attention" loading="lazy"></picture></div>
+<div class="phone"><picture><source media="(prefers-color-scheme: light)" srcset="../img/phone-compose-light.webp"><img src="../img/phone-compose-dark.webp" width="780" height="1688" alt="pneu on an iPhone: a new message, with Cancel, a paperclip and a send arrow across the top" loading="lazy"></picture></div>
+</figure>
+
+<h3 id="phone-offline">It opens before the network answers</h3>
+<p>The app keeps the first page of your inbox on the phone, so it draws at
+once and catches up after. In airplane mode you can still read the list.
+Opening a thread needs your machine.</p>
+<p>The copy holds each thread's senders, its subject and up to 240 characters
+of its newest message. Never an attachment or a picture. A copy that hasn't
+checked in with your machine for a week is erased the next time the app opens,
+and “Erase this phone's copy” removes it at once.</p>
+
+<h3 id="phone-writing">Writing</h3>
+<p>New message, Reply and Reply All, with address suggestions, and
+attachments from the photo library, the camera or Files.</p>
+<p>A phone loses its connection in the middle of things. A message that might
+have gone out is never sent a second time: pneu settles what happened with
+the server before it lets you try again.</p>
+
+<h3 id="phone-notifications">Notifications</h3>
+<p>These are standard Web Push. Each one is encrypted on your machine for your
+phone, and Apple relays it without being able to read it. Apple learns your
+server's address, which phone it was for, and when. Never the sender or the
+subject.</p>
+<p>The phone buzzes for two things. New mail at Now, which with
+<a href="#sorting">sorting</a> on means a verified sender you've written to
+or chose yourself, or a GitHub mention in a repository whose owner you named.
+And an account whose mail has stopped, because an expired
+sign-in is otherwise silent. Mail you already read at the desk doesn't buzz,
+and no message buzzes twice.</p>
+
+<h3 id="phone-photos">Sender photos</h3>
+<p>Optional. With Google's People API turned on and one more consent for each
+account, pneu reads your Google Contacts, never changing them, and shows a sender's photo beside their mail. Only for a
+sender whose signature checks out: a forged From line keeps its initials.</p>
+
+<h3 id="phone-asks">What it asks of you</h3>
+<ul>
+<li><strong>An iPhone.</strong> It's built and tested on one, and pneu sends
+notifications to Apple's push service and no other.</li>
+<li><strong>Tailscale</strong> on the server and the phone, with MagicDNS and
+HTTPS certificates turned on.</li>
+<li><strong>A public name.</strong> The certificate is a real one for your
+machine's <code>ts.net</code> name, and every such certificate is published in
+Certificate Transparency logs. Your machine's name and your tailnet's name
+become public, for good. The machine itself stays reachable only from your
+tailnet.</li>
+<li><strong>Your machine, running.</strong> This is a web app, not a native
+one. With the server off or out of reach, you have the kept list and nothing
+more.</li>
+</ul>
+<p>Unsubscribing, and inline images in a message you write, stay on the
+desk.</p>
+
+<h3 id="phone-setup">Setting it up</h3>
+<p>Ask your agent to follow “A phone” in
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md#a-phone">INSTALL.md</a>.
+It needs you at the server's terminal for the pairing.</p>
+</section>
+
+<!-- ======================================================= 8 -->
+<section class="topic" id="machines">
+<h2>Other machines</h2>
+<p class="lede">One pneu server can serve every machine you own from the same
+archive.</p>
+
+<h3 id="machines-client">A client keeps no mail</h3>
+<p>The machine that holds your mail is the server. Any other machine of yours
+can run pneu as a client: no mail on its disk, no lieer, no Google sign-in.
+It shows the same app at the same local address, fetched from the server over
+Tailscale. A laptop gets your whole archive without downloading it twice.</p>
+
+<h3 id="machines-own">What stays with each desk</h3>
+<p>The theme, the bar widget and the keybinding belong to the machine you're
+sitting at. Only the mail comes from the server.</p>
+
+<h3 id="machines-link">The link</h3>
+<p>Letting other machines in makes the server listen on its own Tailscale
+addresses, never anything wider. Each client is paired once, over SSH, and the
+two exchange keys. From then on a connection without a paired key fails in
+the TLS handshake, before any request is read.</p>
+<p>pneu also checks each connection's Tailscale identity itself: the same
+user, the paired device, not one tagged or shared in from someone else's
+tailnet.</p>
+
+<h3 id="machines-down">When the server is out of reach</h3>
+<p>The window keeps what it was showing, says it can't reach the server, and
+keeps trying. An action that never left the laptop says it wasn't sent,
+so pressing again is safe. One that may have landed is checked when the link
+comes back. The bar widget warns as well.</p>
+
+<h3 id="machines-code">Where a client's code comes from</h3>
+<p>Only from its own checkout, never from the server. When the two machines
+run different builds, the bar menu offers to update whichever is older.</p>
+
+<h3 id="machines-setup">Setting it up</h3>
+<p>On the server, ask your agent to follow “Let other machines in” in
+<a href="https://github.com/jmckible/pneu/blob/main/INSTALL.md#let-other-machines-in">INSTALL.md</a>.
+On the other machine, install pneu the usual way and tell your agent it's a
+client. That path has no Google steps at all.</p>
+</section>
+
+<!-- ======================================================= 9 -->
+<section class="topic" id="security">
+<h2>Security</h2>
+<p class="lede">pneu draws mail from anyone, in a browser that is signed in
+to everything else. These are the claims it makes about itself. Your agent
+checks them during the install and reports what it finds.</p>
+
+<h3 id="security-loopback">It listens on this machine only</h3>
+<p>The server binds loopback, <code>127.0.0.1</code>, and nothing else. Letting other
+machines in, or pairing a phone, adds a listener on your machine's own
+Tailscale addresses, never a wider one.</p>
+
+<h3 id="security-tabs">Other browser tabs can't drive it</h3>
+<p>Loopback is not a boundary: any page in your browser can reach the port.
+So pneu refuses a request whose Host isn't exactly its own, which stops DNS
+rebinding. It refuses a write from any other origin. And it wants a session
+cookie that holds a token made for this install. The window gets that cookie
+with a single-use code that's replaced after each use.</p>
+
+<h3 id="security-scripts">Mail can't run scripts</h3>
+<p>A message's HTML is cleaned with DOMPurify, then drawn inside a sandboxed
+frame that isn't allowed to run scripts, under a content security policy of
+its own. The sandbox is the wall and the cleaning is depth. HTML and Markdown
+attachments take the same path.</p>
+
+<h3 id="security-corpus">The hostile corpus</h3>
+<p>pneu keeps a set of messages written to do what mail shouldn't: run a
+script, phone home, draw over the app, link back into it. Every change to how
+mail is drawn has to pass all of them, in Chromium and in WebKit, which is the
+phone's engine. The install audit runs them on your machine.</p>
+
+<h3 id="security-connects">What pneu connects to</h3>
+<p>The program itself reaches very little, and the audit searches the code
+for anything else.</p>
+<ul>
+<li><strong>Itself,</strong> on loopback, to see that it's running.</li>
+<li><strong>A message's own pictures,</strong> through
+<a href="#trackers-narrow">the narrow fetcher</a>.</li>
+<li><strong>An unsubscribe address,</strong> once, after you confirm it.</li>
+<li><strong>Google's API hosts,</strong> only with Instant mail or Sender
+photos set up, and never for mail.</li>
+<li><strong>Your own server,</strong> when this machine is a client.</li>
+</ul>
+<p>Everything else that reaches the internet isn't pneu: lieer talking to
+Gmail, the <code>claude</code> tool if you chose it for sorting, and
+<code>git</code> when you run an update.</p>
+
+<h3 id="security-secrets">Secrets stay where they are</h3>
+<p>Your Gmail sign-in is a token lieer writes and keeps. pneu never reads it,
+and only makes sure nobody else on the machine can. lieer asks Google for
+three permissions: to read mail, to manage labels and to modify mail. Each
+account's folders are private to your user.</p>
+
+<h3 id="security-deps">Five dependencies</h3>
+<p>The Go program compiles in five third-party modules, pinned by hash: two
+from the Go team, a CSS tokenizer, a link finder for plain text, and the QR
+code drawn when you pair a phone. None of them opens a connection of its own.
+In the browser there are two vendored libraries, DOMPurify and marked, each
+checked against its published hash. No CDN, no bundler, no framework.</p>
+
+<h3 id="security-report">If you find a hole</h3>
+<p>Please tell me privately first, through
+<a href="https://github.com/jmckible/pneu/security/advisories/new">GitHub's
+vulnerability reporting</a>. A message that shows the problem is the most
+useful thing you can send. Someone already running as your user on the machine
+is outside what pneu defends against.</p>
+<p>See also <a href="../privacy/">Privacy</a> and
+<a href="../terms/">Terms</a>.</p>
+</section>
+
+</main>
+
+<aside class="doc-toc" aria-label="On this page" hidden></aside>
+
+</div>
+
+<footer class="doc-foot">Created by <a href="https://jordan.mckible.com">Jordan McKible</a> · <a href="../">pneu</a> · <a href="https://github.com/jmckible/pneu">GitHub</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></footer>
+
+</body>
+</html>
